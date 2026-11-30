@@ -139,13 +139,15 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       { label: 'Home', href: '/', phase: 'all' },
       { label: 'The Suites', href: '/suites', phase: 'all' },
       { label: 'The Build-Out', href: '/build-out', phase: 'all' },
-      { label: 'Founding Members', href: '/founding-members', phase: 'all' },
+      { label: 'Founding Members', href: '/founding-members', phase: 'phase1' },
+      { label: 'Visit & FAQ', href: '/founding-members', phase: 'phase2' },
       { label: 'Find a Beauty Pro', href: '/find-a-pro', phase: 'phase2' },
     ],
     footer: [
       { label: 'The Suites', href: '/suites', phase: 'all' },
       { label: 'The Build-Out', href: '/build-out', phase: 'all' },
-      { label: 'Founding Members & FAQ', href: '/founding-members', phase: 'all' },
+      { label: 'Founding Members & FAQ', href: '/founding-members', phase: 'phase1' },
+      { label: 'Location & FAQ', href: '/founding-members', phase: 'phase2' },
       { label: 'Find a Beauty Pro', href: '/find-a-pro', phase: 'phase2' },
       { label: 'Book a Tour', href: '/book-a-tour', phase: 'phase2' },
     ],
@@ -162,7 +164,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     titleTemplate: '%s | Shear Chemistry',
     defaultTitle: 'Luxury Salon Suites in Southeast Atlanta | Shear Chemistry',
     defaultDescription:
-      'Upscale turnkey salon suites for rent on Moreland Ave in Southeast Atlanta. 20 private wet & dry suites, 24/7 access, wash & dry lounge. Opening May 2027.',
+      'Upscale turnkey salon suites for rent on Moreland Ave in Southeast Atlanta: 20 private wet & dry suites, 24/7 access and a shared wash & dry lounge.',
     keywords:
       'salon suites Atlanta, salon suites for rent Atlanta, Southeast Atlanta salon suites, Moreland Avenue salon, beauty suites East Atlanta, salon studio rental',
     ogImage: null,

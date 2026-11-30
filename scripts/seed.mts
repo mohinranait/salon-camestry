@@ -151,7 +151,7 @@ async function main() {
       slug: 'home',
       title: 'Home',
       seoTitle: 'Luxury Salon Suites in Southeast Atlanta | Shear Chemistry',
-      seoDescription: 'Upscale turnkey salon suites for rent on Moreland Ave in Southeast Atlanta. 20 private wet & dry suites, 24/7 access, wash & dry lounge. Opening May 2027.',
+      seoDescription: 'Upscale turnkey salon suites for rent on Moreland Ave in Southeast Atlanta: 20 private wet & dry suites, 24/7 access and a shared wash & dry lounge.',
       sections: [
         section('hero', {
           eyebrow: 'Coming May 2027 · Moreland Avenue, Atlanta',
@@ -165,7 +165,20 @@ async function main() {
           cta: { label: 'Join the Founding Member List', href: '/founding-members#waitlist' },
           secondaryCta: { label: 'Explore the suites', href: '/suites' },
           badges: ['20 Turnkey Suites', '3,813 Sq Ft', '24/7 Access'],
-        }, { theme: 'dark' }),
+        }, { theme: 'dark', phase: 'phase1' }),
+        // Launch version of the hero: shown automatically after switching to Phase 2.
+        section('hero', {
+          eyebrow: 'Now open · 1341 Moreland Avenue, Atlanta',
+          heading: 'Where artistry meets business chemistry.',
+          highlight: 'business chemistry.',
+          subheading: 'Twenty private, turnkey suites for independent beauty and wellness pros — and the place their clients come to look and feel their best.',
+          background: hero.ref(),
+          overlay: 35,
+          height: 'full',
+          ...siteCta,
+          secondaryCta: { label: 'Find a Beauty Pro', href: '/find-a-pro' },
+          badges: ['Now Leasing', '20 Turnkey Suites', '24/7 Access'],
+        }, { theme: 'dark', phase: 'phase2' }),
         section('stats', {
           items: [
             { value: '20', suffix: '', label: 'Private turnkey suites' },
@@ -197,6 +210,16 @@ async function main() {
           bullets: ['Private, lockable suites', 'Your brand, your pricing', 'Flexible membership terms', 'Grand opening May 2027'],
           ...waitlistCta,
         }, { theme: 'light' }),
+        section('splitContent', {
+          eyebrow: 'For clients',
+          heading: 'Find your beauty pro.',
+          body: 'Hair, lashes, esthetics, nails, barbering and wellness: independent artists, each in a private suite, all under one roof on Moreland Avenue.\n\nBrowse the pros, see their work on Instagram and book directly with the one that fits you.',
+          image: mood.ref(),
+          imagePosition: 'left',
+          bullets: ['Private, one-on-one suites', 'Free on-site parking', 'Book directly with your pro', 'Next door to Halidom Eatery'],
+          useSiteCta: false,
+          cta: { label: 'Find a Beauty Pro', href: '/find-a-pro' },
+        }, { theme: 'ivory', phase: 'phase2' }),
         section('buildTeaser', {
           eyebrow: 'The Build-Out',
           heading: 'Watch the formula come together.',
@@ -224,7 +247,14 @@ async function main() {
           intro: 'Founding Members get first pick of suites, early pricing and a private tour before we open to the public.',
           background: hero.ref('Warm-lit corridor rendering of Shear Chemistry Salon Suites'),
           ...siteCta,
-        }, { theme: 'dark' }),
+        }, { theme: 'dark', phase: 'phase1' }),
+        section('ctaBanner', {
+          eyebrow: 'Now leasing',
+          heading: 'Your suite is waiting.',
+          intro: 'Tour the studio, see the suites still available and meet the community of pros building their business here.',
+          background: hero.ref('Warm-lit corridor rendering of Shear Chemistry Salon Suites'),
+          ...siteCta,
+        }, { theme: 'dark', phase: 'phase2' }),
       ],
     },
     {
@@ -268,7 +298,8 @@ async function main() {
         section('pageHeader', { eyebrow: 'Visual progress journal', heading: 'The evolution of Shear Chemistry.', intro: 'From approved permits to the final reveal, here is every phase of our journey to the May 2027 opening.', background: build.framing.ref() }, { theme: 'dark' }),
         section('milestones', { eyebrow: 'May 2027 milestone tracker', heading: 'Four phases to opening day.', intro: 'We update this tracker as each phase moves forward.', showGauge: true }, { theme: 'dark' }),
         section('buildGallery', { eyebrow: 'Behind the build', heading: 'Photos, videos & finish samples.', intro: 'Tap any image to view it full screen.' }, { theme: 'ivory' }),
-        section('ctaBanner', { eyebrow: 'Be first through the doors', heading: 'Want a front-row seat to the reveal?', intro: 'Founding Members get first access to finished-suite walkthroughs.', background: null, ...siteCta }, { theme: 'dark' }),
+        section('ctaBanner', { eyebrow: 'Be first through the doors', heading: 'Want a front-row seat to the reveal?', intro: 'Founding Members get first access to finished-suite walkthroughs.', background: null, ...siteCta }, { theme: 'dark', phase: 'phase1' }),
+        section('ctaBanner', { eyebrow: 'The reveal is here', heading: 'See the finished suites in person.', intro: 'Book a private walkthrough of the studio we built, phase by phase, for independent pros.', background: null, ...siteCta }, { theme: 'dark', phase: 'phase2' }),
       ],
     },
     {
@@ -277,7 +308,8 @@ async function main() {
       seoTitle: 'Founding Member Waitlist & FAQ',
       seoDescription: 'Join the Founding Member VIP waitlist for Shear Chemistry Salon Suites at 1341 Moreland Ave, Atlanta. Parking, neighborhood map and FAQ.',
       sections: [
-        section('pageHeader', { eyebrow: 'Founding Members', heading: 'Get on the list before the doors open.', intro: 'A limited number of Founding Members will be the first to choose suites at 1341 Moreland Avenue.', background: mood.ref() }, { theme: 'dark' }),
+        section('pageHeader', { eyebrow: 'Founding Members', heading: 'Get on the list before the doors open.', intro: 'A limited number of Founding Members will be the first to choose suites at 1341 Moreland Avenue.', background: mood.ref() }, { theme: 'dark', phase: 'phase1' }),
+        section('pageHeader', { eyebrow: 'Visit us', heading: 'Come see the studio.', intro: 'Private tours, parking details and answers to common questions about leasing a suite at 1341 Moreland Avenue.', background: mood.ref() }, { theme: 'dark', phase: 'phase2' }),
         section('waitlistForm', {
           eyebrow: 'Founding Member VIP Waitlist',
           heading: 'Reserve your spot in the formula.',

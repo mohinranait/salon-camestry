@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import type { LinkValue, NavItem, ResolvedMediaRef } from '@/lib/types';
 import { cn } from '@/lib/utils';
+
+const noopSubscribe = () => () => {};
 
 export function Wordmark({ name, light = true }: { name: string; light?: boolean }) {
   const [first, ...rest] = name.replace(/salon suites/i, '').trim().split(' ');
@@ -69,15 +71,12 @@ export function SiteHeader({
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  // True only in the browser (the mobile menu renders into document.body).
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   // The menu remembers the page it was opened on, so navigating closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const setOpen = (value: boolean) => setOpenOn(value ? pathname : null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -96,10 +95,10 @@ export function SiteHeader({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') setOpenOn(null);
     };
     const onResize = () => {
-      if (window.innerWidth >= 1024) setOpen(false);
+      if (window.innerWidth >= 1024) setOpenOn(null);
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
