@@ -37,15 +37,19 @@ export async function getRawSettings(): Promise<SiteSettings> {
   return mergeSettings(DEFAULT_SETTINGS, row?.data ?? {});
 }
 
+// One cached settings read feeds both the public settings and the Instagram token,
+// so a cold cache costs a single settings query instead of one per consumer.
+const getCachedRawSettings = cachedRead(getRawSettings, 'raw-settings');
+
 /** Settings for rendering the site, with media resolved and secrets removed. */
 export const getSettings = cachedRead(async (): Promise<SiteSettings> => {
-  const settings = await getRawSettings();
+  const settings = await getCachedRawSettings();
   // The Instagram token is only read server-side by the feed section.
   return resolveMedia({ ...settings, instagram: { accessToken: '' } });
 }, 'settings');
 
 /** The Instagram token, kept out of the settings sent to pages. */
-export const getInstagramToken = cachedRead(async () => (await getRawSettings()).instagram.accessToken, 'instagram-token');
+export const getInstagramToken = cachedRead(async () => (await getCachedRawSettings()).instagram.accessToken, 'instagram-token');
 
 type PageRow = Awaited<ReturnType<typeof db.orm.pages.create>>;
 
@@ -190,4 +194,13 @@ export function buildProgress(milestones: MilestoneDoc[]) {
     0,
   );
   return Math.round((score / milestones.length) * 100);
+}
+
+/**
+ * Refills every public cache entry. Runs after an admin save (see `expireSiteCache`)
+ * so the next visitor gets a warm page instead of waiting on the database.
+ */
+export async function warmSiteCache() {
+  const [pages] = await Promise.all([listPages(), getSettings(), getInstagramToken(), getSuites(), getMilestones(), getMembers()]);
+  await Promise.all(pages.filter((p) => p.status === 'published').map((p) => getPageBySlug(p.slug)));
 }

@@ -13,7 +13,6 @@ function escapeRegex(text: string) {
 }
 
 export async function GET(request: Request) {
-  if (!(await getSession())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const url = new URL(request.url);
   const q = url.searchParams.get('q')?.trim() ?? '';
   const kind = url.searchParams.get('kind') ?? 'all';
@@ -34,12 +33,17 @@ export async function GET(request: Request) {
     );
   }
   const base = filters.length ? db.orm.media.where(MongoAndExpr.of(filters)) : db.orm.media;
+  // The session check and the query each cost a database round trip, so run them together.
   // Fetch one extra row to learn whether another page exists.
-  const rows = await base
-    .orderBy({ createdAt: -1 })
-    .offset((page - 1) * perPage)
-    .limit(perPage + 1)
-    .all();
+  const [session, rows] = await Promise.all([
+    getSession(),
+    base
+      .orderBy({ createdAt: -1 })
+      .offset((page - 1) * perPage)
+      .limit(perPage + 1)
+      .all(),
+  ]);
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   return NextResponse.json({
     items: rows.slice(0, perPage).map(toMediaItem),
     hasMore: rows.length > perPage,

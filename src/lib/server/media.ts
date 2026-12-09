@@ -133,7 +133,7 @@ export async function removeStoredFile(publicId: string, resourceType: string) {
 
 type MediaRow = Awaited<ReturnType<typeof db.orm.media.create>>;
 
-export function toMediaInfo(row: MediaRow): MediaInfo {
+export function toMediaInfo(row: Pick<MediaRow, 'id' | 'url' | 'kind' | 'mimeType' | 'width' | 'height' | 'blurDataUrl' | 'title'>): MediaInfo {
   return {
     id: row.id,
     url: row.url,
@@ -189,7 +189,11 @@ export async function resolveMedia<T>(value: T): Promise<T> {
   collectMediaIds(value, ids);
   const validIds = [...ids].filter((id) => ObjectId.isValid(id));
   if (validIds.length === 0) return value;
-  const rows = await db.orm.media.where(MongoFieldFilter.in('id', validIds)).all();
+  // Only the fields placements render; size, tags and the like stay in the database.
+  const rows = await db.orm.media
+    .where(MongoFieldFilter.in('id', validIds))
+    .select('id', 'url', 'kind', 'mimeType', 'width', 'height', 'blurDataUrl', 'title')
+    .all();
   const lookup = new Map(rows.map((r) => [r.id, toMediaInfo(r)]));
   return attachMedia(value, lookup);
 }
@@ -213,12 +217,13 @@ export type MediaUsage = { label: string; href: string };
 export async function findMediaUsage(mediaId: string): Promise<MediaUsage[]> {
   const needle = `"${mediaId}"`;
   const has = (v: unknown) => JSON.stringify(v).includes(needle);
-  const [pages, settings, milestones, suites, members] = await Promise.all([
+  const [pages, settings, milestones, suites, members, admins] = await Promise.all([
     db.orm.pages.all(),
     db.orm.settings.all(),
     db.orm.milestones.all(),
     db.orm.suites.all(),
     db.orm.members.all(),
+    db.orm.admin_users.select('name', 'avatar').all(),
   ]);
   const usage: MediaUsage[] = [];
   for (const p of pages) if (has(p)) usage.push({ label: `Page: ${p.title}`, href: `/admin/pages/${p.id}` });
@@ -226,5 +231,6 @@ export async function findMediaUsage(mediaId: string): Promise<MediaUsage[]> {
   for (const m of milestones) if (has(m)) usage.push({ label: `Milestone: ${m.title}`, href: '/admin/milestones' });
   for (const s of suites) if (has(s)) usage.push({ label: `Suite: ${s.name}`, href: '/admin/suites' });
   for (const m of members) if (has(m)) usage.push({ label: `Member: ${m.name}`, href: '/admin/members' });
+  for (const a of admins) if (has(a)) usage.push({ label: `Admin photo: ${a.name}`, href: '/admin/users' });
   return usage;
 }

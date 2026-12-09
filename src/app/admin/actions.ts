@@ -367,6 +367,7 @@ export async function createAdminUser(input: unknown): Promise<ActionResult> {
       email: data.email,
       passwordHash: await bcrypt.hash(data.password, 12),
       role: 'admin',
+      avatar: null,
       lastLoginAt: null,
     });
     revalidatePath('/admin/users');
@@ -376,17 +377,46 @@ export async function createAdminUser(input: unknown): Promise<ActionResult> {
   }
 }
 
-export async function changePassword(input: unknown): Promise<ActionResult> {
+const profileSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(80),
+  email: z.email('Enter a valid email').transform((v) => v.toLowerCase()),
+  avatar: mediaRef.nullable(),
+});
+
+export async function updateAdminUser(id: string, input: unknown): Promise<ActionResult> {
   const session = await requireAdmin();
   try {
+    const data = profileSchema.parse(input);
+    const user = await db.orm.admin_users.where({ id }).first();
+    if (!user) return { ok: false, error: 'That admin no longer exists' };
+    const taken = await db.orm.admin_users.where({ email: data.email }).first();
+    if (taken && taken.id !== id) return { ok: false, error: 'Another admin already uses that email' };
+    await db.orm.admin_users.where({ id }).update({ name: data.name, email: data.email, avatar: stripResolvedMedia(data.avatar) });
+    // The sidebar reads name and email from the session, so re-issue it for your own account.
+    if (id === session.sub) await createSession({ id, email: data.email, name: data.name, role: user.role });
+    revalidatePath('/admin', 'layout');
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+const newPassword = z.string().min(10, 'New password must be at least 10 characters');
+
+/** Changes your own password (needs the current one) or resets another admin's. */
+export async function setAdminPassword(id: string, input: unknown): Promise<ActionResult> {
+  const session = await requireAdmin();
+  try {
+    const self = id === session.sub;
     const data = z
-      .object({ current: z.string().min(1, 'Enter your current password'), next: z.string().min(10, 'New password must be at least 10 characters') })
+      .object({ current: self ? z.string().min(1, 'Enter your current password') : z.string().optional(), next: newPassword })
       .parse(input);
-    const user = await db.orm.admin_users.where({ id: session.sub }).first();
-    if (!user || !(await bcrypt.compare(data.current, user.passwordHash))) {
+    const user = await db.orm.admin_users.where({ id }).first();
+    if (!user) return { ok: false, error: 'That admin no longer exists' };
+    if (self && !(await bcrypt.compare(data.current ?? '', user.passwordHash))) {
       return { ok: false, error: 'Current password is incorrect' };
     }
-    await db.orm.admin_users.where({ id: user.id }).update({ passwordHash: await bcrypt.hash(data.next, 12) });
+    await db.orm.admin_users.where({ id }).update({ passwordHash: await bcrypt.hash(data.next, 12) });
     return { ok: true };
   } catch (e) {
     return fail(e);

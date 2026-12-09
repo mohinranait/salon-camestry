@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MediaPicker, type MediaAccept } from '@/components/admin/media/media-picker';
@@ -90,37 +90,55 @@ export function GalleryField({
   return (
     <div className="space-y-3 rounded-lg border bg-background p-3">
       {list.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        // Tiles size themselves to the container, so the field fits narrow sheets and wide pages alike.
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
           {list.map((item, i) => (
-            <div key={`${item.mediaId}-${i}`} className="flex gap-3 rounded-md border p-2">
-              <button
-                type="button"
-                className="shrink-0 overflow-hidden rounded"
-                onClick={() => {
-                  setReplaceAt(i);
-                  setOpen(true);
-                }}
-              >
-                <MediaThumb media={item.media} alt={item.alt} className="size-20" />
-              </button>
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <Input
-                  value={item.alt}
-                  onChange={(e) => onChange(list.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)))}
-                  placeholder="Alt text for this spot"
-                  className="h-7 text-xs"
-                />
-                <div className="flex gap-1">
-                  <Button type="button" size="icon-xs" variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">
-                    <ArrowUp />
+            <div key={`${item.mediaId}-${i}`} className="group overflow-hidden rounded-lg border bg-background shadow-xs">
+              <div className="relative">
+                <button
+                  type="button"
+                  className="block w-full"
+                  onClick={() => {
+                    setReplaceAt(i);
+                    setOpen(true);
+                  }}
+                  aria-label="Replace this file"
+                >
+                  <MediaThumb media={item.media} alt={item.alt} className="aspect-[4/3] w-full" />
+                  <span className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/45 text-xs font-medium text-white opacity-0 transition group-hover:opacity-100">
+                    <RefreshCw className="size-3.5" /> Replace
+                  </span>
+                </button>
+                <span className="pointer-events-none absolute top-1.5 left-1.5 flex size-5 items-center justify-center rounded-full bg-black/70 text-[10px] font-semibold text-white">
+                  {i + 1}
+                </span>
+                <div className="absolute top-1.5 right-1.5 flex items-center rounded-md bg-background/95 shadow-sm ring-1 ring-foreground/10">
+                  <Button type="button" size="icon-xs" variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move earlier">
+                    <ArrowLeft />
                   </Button>
-                  <Button type="button" size="icon-xs" variant="ghost" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Move down">
-                    <ArrowDown />
+                  <Button type="button" size="icon-xs" variant="ghost" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label="Move later">
+                    <ArrowRight />
                   </Button>
-                  <Button type="button" size="icon-xs" variant="ghost" onClick={() => onChange(list.filter((_, j) => j !== i))} aria-label="Remove">
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    onClick={() => onChange(list.filter((_, j) => j !== i))}
+                    aria-label="Remove from gallery"
+                  >
                     <Trash2 />
                   </Button>
                 </div>
+              </div>
+              <div className="p-2">
+                <Input
+                  value={item.alt}
+                  onChange={(e) => onChange(list.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)))}
+                  placeholder="Describe this image"
+                  aria-label={`Alt text for item ${i + 1}`}
+                  className="h-8 text-xs"
+                />
               </div>
             </div>
           ))}

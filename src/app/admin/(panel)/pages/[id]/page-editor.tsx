@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -17,10 +16,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { FieldsForm } from '@/components/admin/fields/field-renderer';
 import { MediaField } from '@/components/admin/fields/media-field';
 import { ConfirmDialog, useAction } from '@/components/admin/common';
-import { SECTION_MAP, SECTIONS, newSectionData } from '@/lib/sections/registry';
+import { SectionIcon } from '@/components/admin/section-meta';
+import { SECTION_MAP, newSectionData } from '@/lib/sections/registry';
 import type { PageDoc, PhaseRule, ResolvedMediaRef, SectionInstance, SectionTheme } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { savePage } from '@/app/admin/actions';
+import { SectionPicker } from './section-picker';
 
 const PHASE_OPTIONS = [
   { value: 'all', label: 'Both phases' },
@@ -104,6 +105,15 @@ export function PageEditor({ initial }: { initial: PageDoc }) {
     });
   }
 
+  const placement = (() => {
+    const at = adding ?? page.sections.length;
+    if (page.sections.length === 0) return 'as the first section';
+    if (at >= page.sections.length) return 'at the end of the page';
+    if (at === 0) return 'at the top of the page';
+    const prev = page.sections[at - 1];
+    return `after “${SECTION_MAP[prev.type]?.label ?? prev.type}”`;
+  })();
+
   const href = page.slug === 'home' ? '/' : `/${page.slug}`;
 
   return (
@@ -128,9 +138,15 @@ export function PageEditor({ initial }: { initial: PageDoc }) {
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-3">
           {page.sections.length === 0 && (
-            <div className="rounded-xl border border-dashed bg-background p-10 text-center text-sm text-muted-foreground">
-              This page has no sections yet.
-            </div>
+            <button
+              type="button"
+              onClick={() => setAdding(0)}
+              className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed bg-background p-10 text-center transition hover:border-amber-400"
+            >
+              <span className="flex size-10 items-center justify-center rounded-full bg-amber-100 text-amber-700"><Plus className="size-5" /></span>
+              <span className="text-sm font-medium">This page is empty</span>
+              <span className="text-xs text-muted-foreground">Add your first section — a Hero banner is a great place to start.</span>
+            </button>
           )}
           {page.sections.map((section, index) => {
             const def = SECTION_MAP[section.type];
@@ -141,7 +157,8 @@ export function PageEditor({ initial }: { initial: PageDoc }) {
                 <div className={cn('overflow-hidden rounded-xl border bg-background transition', open && 'ring-2 ring-amber-400/60', !section.enabled && 'opacity-60')}>
                   <div className="flex items-center gap-2 px-3 py-2.5">
                     <button type="button" onClick={() => setOpenId(open ? null : section.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                      <ChevronDown className={cn('size-4 shrink-0 transition-transform', !open && '-rotate-90')} />
+                      <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', !open && '-rotate-90')} />
+                      <SectionIcon type={section.type} />
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold">{def?.label ?? section.type}</span>
@@ -288,27 +305,12 @@ export function PageEditor({ initial }: { initial: PageDoc }) {
         </div>
       </div>
 
-      <Dialog open={adding !== null} onOpenChange={(o) => !o && setAdding(null)}>
-        <DialogContent className="sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Add a section</DialogTitle>
-            <DialogDescription>Pick a block. You can edit, move or hide it afterwards.</DialogDescription>
-          </DialogHeader>
-          <div className="grid max-h-[60vh] gap-2 overflow-y-auto sm:grid-cols-2">
-            {SECTIONS.map((s) => (
-              <button
-                key={s.type}
-                type="button"
-                onClick={() => addSection(s.type, adding ?? page.sections.length)}
-                className="rounded-lg border p-3 text-left transition hover:border-amber-500 hover:bg-amber-50/50"
-              >
-                <span className="text-sm font-medium">{s.label}</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{s.description}</span>
-              </button>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SectionPicker
+        open={adding !== null}
+        placement={placement}
+        onClose={() => setAdding(null)}
+        onPick={(type) => addSection(type, adding ?? page.sections.length)}
+      />
     </div>
   );
 }

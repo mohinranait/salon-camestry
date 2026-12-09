@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'7f28862398be9abf569cd31b965d77b639105c0c54768349dd07b3c5458634d9'>;
+  StorageHashBase<'6c706b6d1429307f800991dd4e0f70e5dc1f5b45b0fc2b4ab133091bf8fd74f2'>;
 export type ExecutionHash =
   ExecutionHashBase<'41d230c727b191923b7c27b9e20a5c2704eca44fa190b0bb94de27e0703782a8'>;
 export type ProfileHash =
@@ -63,6 +63,7 @@ export type FieldInputTypes = FieldTypesFromDomain<
 
 export namespace Models {
   export type unbound_AdminUser = {
+    avatar: FieldOutputTypes['__unbound__']['AdminUser']['avatar'];
     createdAt: FieldOutputTypes['__unbound__']['AdminUser']['createdAt'];
     email: FieldOutputTypes['__unbound__']['AdminUser']['email'];
     id: FieldOutputTypes['__unbound__']['AdminUser']['id'];
@@ -239,6 +240,20 @@ type ContractBase = Omit<
                   readonly bsonType: 'object';
                   readonly properties: {
                     readonly _id: { readonly bsonType: 'objectId' };
+                    readonly avatar: {
+                      readonly oneOf: readonly [
+                        { readonly bsonType: 'null' },
+                        {
+                          readonly additionalProperties: false;
+                          readonly bsonType: 'object';
+                          readonly properties: {
+                            readonly alt: { readonly bsonType: 'string' };
+                            readonly mediaId: { readonly bsonType: 'string' };
+                          };
+                          readonly required: readonly ['alt', 'mediaId'];
+                        },
+                      ];
+                    };
                     readonly createdAt: { readonly bsonType: 'date' };
                     readonly email: { readonly bsonType: 'string' };
                     readonly lastLoginAt: { readonly bsonType: readonly ['null', 'date'] };
@@ -816,6 +831,16 @@ type ContractBase = Omit<
         readonly models: {
           readonly AdminUser: {
             readonly fields: {
+              readonly avatar: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'valueObject';
+                  readonly plane: 'storage';
+                  readonly namespaceId: '__unbound__';
+                  readonly entityKind: 'valueObject';
+                  readonly entityName: 'MediaRef';
+                };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
@@ -853,6 +878,7 @@ type ContractBase = Omit<
             readonly storage: {
               readonly collection: 'admin_users';
               readonly fields: {
+                readonly avatar: { readonly field: 'avatar' };
                 readonly createdAt: { readonly field: 'createdAt' };
                 readonly email: { readonly field: 'email' };
                 readonly id: { readonly field: '_id' };

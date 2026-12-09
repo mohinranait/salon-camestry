@@ -105,7 +105,7 @@ async function main() {
   if (!(await db.orm.admin_users.where({ email }).first())) {
     const generated = !password;
     password ??= randomBytes(9).toString('base64url');
-    await db.orm.admin_users.create({ name, email, passwordHash: await bcrypt.hash(password, 12), role: 'owner', lastLoginAt: null });
+    await db.orm.admin_users.create({ name, email, passwordHash: await bcrypt.hash(password, 12), role: 'owner', avatar: null, lastLoginAt: null });
     console.log(`Admin account created: ${email}${generated ? ` / ${password} (generated; set ADMIN_PASSWORD in .env to choose your own)` : ' (password from ADMIN_PASSWORD)'}`);
   } else {
     console.log(`Admin account ${email} already exists; left unchanged.`);

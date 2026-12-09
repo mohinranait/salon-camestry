@@ -10,8 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import type { MediaItem, ResolvedMediaRef } from '@/lib/types';
-import { fetchMedia, formatBytes } from './media-client';
-import { MediaThumb } from './media-thumb';
+import { fetchMediaCached, formatBytes, peekMedia, prefetchMedia } from './media-client';
+import { MediaThumb, mediaThumbUrl } from './media-thumb';
 import { UploadZone } from './upload-zone';
 
 export type MediaAccept = 'image' | 'video' | 'any';
@@ -36,7 +36,22 @@ function toRef(item: MediaItem, alt: string): ResolvedMediaRef {
  * it: the file comes from the shared library, while the alt text typed here
  * belongs only to this placement.
  */
+const PER_PAGE = 40;
+const firstPage = (accept: MediaAccept) => ({ kind: accept === 'any' ? 'all' : accept, page: 1, perPage: PER_PAGE });
+
 export function MediaPicker(props: Props) {
+  const accept = props.accept ?? 'image';
+  // Start loading as soon as a field that can open the picker is on screen.
+  useEffect(() => {
+    const warm = () => prefetchMedia(firstPage(accept), (item) => mediaThumbUrl(item));
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(warm, 300);
+    return () => clearTimeout(t);
+  }, [accept]);
+
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="flex h-[88vh] w-full flex-col gap-0 p-0 sm:max-w-6xl">
@@ -48,10 +63,11 @@ export function MediaPicker(props: Props) {
 }
 
 function PickerBody({ open, onOpenChange, accept = 'image', multiple = false, initialAlt, onSelect }: Props) {
+  const cached = peekMedia(firstPage(accept));
   const [tab, setTab] = useState<string>('library');
-  const [items, setItems] = useState<MediaItem[]>([]);
+  const [items, setItems] = useState<MediaItem[]>(cached?.items ?? []);
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
+  const [hasMore, setHasMore] = useState(cached?.hasMore ?? false);
   const [loading, setLoading] = useState(false);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<string>(accept === 'any' ? 'all' : accept);
@@ -64,7 +80,7 @@ function PickerBody({ open, onOpenChange, accept = 'image', multiple = false, in
       const id = ++requestId.current;
       setLoading(true);
       try {
-        const res = await fetchMedia({ q, kind, page: nextPage, perPage: 40 });
+        const res = await fetchMediaCached({ q, kind, page: nextPage, perPage: PER_PAGE });
         if (id !== requestId.current) return;
         setItems((prev) => (replace ? res.items : [...prev, ...res.items]));
         setHasMore(res.hasMore);
@@ -158,7 +174,16 @@ function PickerBody({ open, onOpenChange, accept = 'image', multiple = false, in
 
           <TabsContent value="library" className="flex min-h-0 flex-1">
             <div className="min-h-0 flex-1 overflow-y-auto p-5">
-              {items.length === 0 && !loading ? (
+              {items.length === 0 && loading ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="Loading media">
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <div key={i} className="overflow-hidden rounded-lg border">
+                      <div className="aspect-square w-full animate-pulse bg-muted" />
+                      <div className="m-2 h-3 w-2/3 animate-pulse rounded bg-muted" />
+                    </div>
+                  ))}
+                </div>
+              ) : items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-muted-foreground">
                   <ImageIcon className="size-10" />
                   <p>{q ? 'No files match your search.' : 'The library is empty.'}</p>
@@ -200,7 +225,7 @@ function PickerBody({ open, onOpenChange, accept = 'image', multiple = false, in
                   })}
                 </div>
               )}
-              {(hasMore || loading) && (
+              {hasMore && items.length > 0 && (
                 <div className="mt-5 flex justify-center">
                   <Button variant="outline" disabled={loading} onClick={() => void load(page + 1, false)}>
                     {loading && <Loader2 className="animate-spin" />} {loading ? 'Loading' : 'Load more'}

@@ -3,14 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BookOpen, CalendarCheck, Cloud, ExternalLink, FileText, Mail, Gauge, HardHat, ImageIcon, LayoutGrid, LogOut, Settings, Sparkles, UserCog, Users,
+  BookOpen, CalendarCheck, Cloud, ExternalLink, FileText, Mail, Gauge, HardHat, ImageIcon, LayoutGrid, Settings, Sparkles, UserCog, Users,
   UsersRound,
 } from 'lucide-react';
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu,
   SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { logout } from '@/app/admin/actions';
 
 const groups = [
   {
@@ -48,7 +47,7 @@ const groups = [
   },
 ];
 
-export function AdminSidebar({ user, counts, phase }: { user: { name: string; email: string }; counts: { leads: number; bookings: number }; phase: string }) {
+export function AdminSidebar({ counts, phase }: { counts: { leads: number; bookings: number }; phase: string }) {
   const pathname = usePathname();
   const isActive = (href: string) => (href === '/admin' ? pathname === '/admin' : pathname.startsWith(href));
 
@@ -99,17 +98,6 @@ export function AdminSidebar({ user, counts, phase }: { user: { name: string; em
               <ExternalLink />
               <span>View website</span>
             </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <form action={logout}>
-              <SidebarMenuButton type="submit" tooltip="Sign out">
-                <LogOut />
-                <span className="grid text-left leading-tight">
-                  <span className="truncate">Sign out</span>
-                  <span className="truncate text-xs text-muted-foreground">{user.email}</span>
-                </span>
-              </SidebarMenuButton>
-            </form>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

@@ -47,6 +47,16 @@
         "models": {
           "AdminUser": {
             "fields": {
+              "avatar": {
+                "nullable": true,
+                "type": {
+                  "entityKind": "valueObject",
+                  "entityName": "MediaRef",
+                  "kind": "valueObject",
+                  "namespaceId": "__unbound__",
+                  "plane": "storage"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -108,6 +118,9 @@
             "storage": {
               "collection": "admin_users",
               "fields": {
+                "avatar": {
+                  "field": "avatar"
+                },
                 "createdAt": {
                   "field": "createdAt"
                 },
@@ -1274,6 +1287,29 @@
                     "_id": {
                       "bsonType": "objectId"
                     },
+                    "avatar": {
+                      "oneOf": [
+                        {
+                          "bsonType": "null"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "bsonType": "object",
+                          "properties": {
+                            "alt": {
+                              "bsonType": "string"
+                            },
+                            "mediaId": {
+                              "bsonType": "string"
+                            }
+                          },
+                          "required": [
+                            "alt",
+                            "mediaId"
+                          ]
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "bsonType": "date"
                     },
@@ -2151,7 +2187,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "7f28862398be9abf569cd31b965d77b639105c0c54768349dd07b3c5458634d9"
+    "storageHash": "6c706b6d1429307f800991dd4e0f70e5dc1f5b45b0fc2b4ab133091bf8fd74f2"
   },
   "execution": {
     "executionHash": "41d230c727b191923b7c27b9e20a5c2704eca44fa190b0bb94de27e0703782a8",

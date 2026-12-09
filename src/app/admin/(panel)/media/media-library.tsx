@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { ConfirmDialog } from '@/components/admin/common';
-import { ACCEPT_ATTR, fetchMedia, formatBytes } from '@/components/admin/media/media-client';
+import { ACCEPT_ATTR, fetchMedia, formatBytes, invalidateMediaCache } from '@/components/admin/media/media-client';
 import { MediaThumb } from '@/components/admin/media/media-thumb';
 import { UploadZone } from '@/components/admin/media/upload-zone';
 import type { MediaItem } from '@/lib/types';
@@ -161,6 +161,7 @@ function MediaDetails({
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error);
+      invalidateMediaCache();
       onChange(body.item);
       toast.success('Details saved');
     } catch (e) {
@@ -179,6 +180,7 @@ function MediaDetails({
       const res = await fetch(`/api/admin/media/${item.id}`, { method: 'PUT', body: form });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error);
+      invalidateMediaCache();
       onChange(body.item);
       toast.success('File replaced everywhere it is used');
     } catch (e) {
@@ -196,6 +198,7 @@ function MediaDetails({
       toast.error('Could not delete the file');
       return;
     }
+    invalidateMediaCache();
     toast.success('File deleted');
     onDeleted(item.id);
   }
