@@ -11,6 +11,7 @@ import { getRawSettings, SETTINGS_KEY } from '@/lib/server/data';
 import { adminUrl, renderTemplate, sendEmail } from '@/lib/server/email';
 import { formatDate, formatTime } from '@/lib/booking';
 import { stripResolvedMedia } from '@/lib/server/media';
+import { getInstagramStatus, refreshInstagramToken, type InstagramStatus } from '@/lib/server/instagram';
 import { DEFAULT_SETTINGS, mergeSettings, type SiteSettings } from '@/lib/settings';
 import { SECTION_MAP } from '@/lib/sections/registry';
 
@@ -157,6 +158,11 @@ export async function saveSettings(input: SiteSettings): Promise<ActionResult> {
     }));
     data.booking.blackoutDates = data.booking.blackoutDates.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
     const existing = await db.orm.settings.where({ key: SETTINGS_KEY }).first();
+    // A newly pasted Instagram token starts its 60-day clock now; an unchanged one keeps its refresh time.
+    const stored = mergeSettings(DEFAULT_SETTINGS, existing?.data ?? {}).instagram;
+    data.instagram.accessToken = data.instagram.accessToken.trim();
+    data.instagram.tokenRefreshedAt =
+      data.instagram.accessToken === stored.accessToken ? stored.tokenRefreshedAt : data.instagram.accessToken ? new Date().toISOString() : '';
     if (existing) await db.orm.settings.where({ key: SETTINGS_KEY }).update({ data: asJson(data) });
     else await db.orm.settings.create({ key: SETTINGS_KEY, data: asJson(data) });
     refreshSite();
@@ -164,6 +170,21 @@ export async function saveSettings(input: SiteSettings): Promise<ActionResult> {
   } catch (e) {
     return fail(e);
   }
+}
+
+/** Checks the saved Instagram token against Instagram, for the Settings status panel. */
+export async function checkInstagram(): Promise<InstagramStatus> {
+  await requireAdmin();
+  return getInstagramStatus();
+}
+
+/** Renews the Instagram token now instead of waiting for the automatic refresh. */
+export async function refreshInstagramNow(): Promise<ActionResult> {
+  await requireAdmin();
+  const result = await refreshInstagramToken();
+  if (!result.ok) return { ok: false, error: result.error };
+  refreshSite();
+  return { ok: true };
 }
 
 /** Switches the site between pre-launch (Phase 1) and launch (Phase 2). */

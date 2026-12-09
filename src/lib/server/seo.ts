@@ -1,10 +1,23 @@
 import 'server-only';
 import type { Metadata } from 'next';
+import { cloudinaryTransform } from '@/lib/cloudinary-url';
 import type { SiteSettings } from '@/lib/settings';
 import type { PageDoc, ResolvedMediaRef, SectionInstance } from '@/lib/types';
 import { visibleSections } from '@/components/site/section-renderer';
 
-export const siteUrl = () => (process.env.SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+import { siteUrl } from '@/lib/site-url';
+
+export { siteUrl };
+
+/** Media lives on Cloudinary with full URLs; only site-relative paths get the site origin. */
+export function absoluteUrl(url: string) {
+  return /^https?:\/\//i.test(url) ? url : `${siteUrl()}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
+/** A 1200×630 JPEG, the size Facebook, WhatsApp, iMessage and Instagram DMs expect for link previews. */
+function shareImageUrl(url: string) {
+  return absoluteUrl(cloudinaryTransform(url, 'c_fill,g_auto,w_1200,h_630,q_auto,f_jpg'));
+}
 
 export function pagePath(slug: string) {
   return slug === 'home' ? '/' : `/${slug}`;
@@ -32,9 +45,9 @@ export function pageMetadata(page: PageDoc, settings: SiteSettings): Metadata {
       description,
       siteName: settings.general.siteName,
       locale: 'en_US',
-      images: ogMedia ? [{ url: `${siteUrl()}${ogMedia.url}`, width: ogMedia.width ?? undefined, height: ogMedia.height ?? undefined, alt: og?.alt }] : undefined,
+      images: ogMedia ? [{ url: shareImageUrl(ogMedia.url), width: 1200, height: 630, alt: og?.alt }] : undefined,
     },
-    twitter: { card: 'summary_large_image', title, description, images: ogMedia ? [`${siteUrl()}${ogMedia.url}`] : undefined },
+    twitter: { card: 'summary_large_image', title, description, images: ogMedia ? [shareImageUrl(ogMedia.url)] : undefined },
   };
 }
 
@@ -50,7 +63,7 @@ export function localBusinessJsonLd(settings: SiteSettings) {
     url: siteUrl(),
     telephone: g.phone || undefined,
     email: g.email || undefined,
-    image: image ? `${siteUrl()}${image}` : undefined,
+    image: image ? absoluteUrl(image) : undefined,
     priceRange: settings.seo.priceRange || undefined,
     address: {
       '@type': 'PostalAddress',

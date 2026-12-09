@@ -51,6 +51,8 @@ export type SiteSettings = {
   };
   instagram: {
     accessToken: string;
+    /** ISO time the token was saved or last refreshed; long-lived tokens last 60 days from then. */
+    tokenRefreshedAt: string;
   };
   seo: {
     titleTemplate: string;
@@ -159,7 +161,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     tiktokUrl: '',
     youtubeUrl: '',
   },
-  instagram: { accessToken: '' },
+  instagram: { accessToken: '', tokenRefreshedAt: '' },
   seo: {
     titleTemplate: '%s | Shear Chemistry',
     defaultTitle: 'Luxury Salon Suites in Southeast Atlanta | Shear Chemistry',

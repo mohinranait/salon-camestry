@@ -103,7 +103,7 @@ export const SETTINGS_TABS: SettingsTab[] = [
       },
       {
         title: 'Live Instagram feed',
-        description: 'Paste a long-lived Instagram API access token (Instagram API with Instagram Login) to show your latest posts. Without it, the feed section shows the fallback posts you choose.',
+        description: 'Paste a long-lived Instagram API access token (Instagram API with Instagram Login) to show your latest posts. The site renews it automatically before it expires. Without it, the feed section shows the fallback posts you choose.',
         path: ['instagram'],
         fields: [{ type: 'text', name: 'accessToken', label: 'Access token', placeholder: 'IGAA…' }],
       },

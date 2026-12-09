@@ -45,11 +45,14 @@ const getCachedRawSettings = cachedRead(getRawSettings, 'raw-settings');
 export const getSettings = cachedRead(async (): Promise<SiteSettings> => {
   const settings = await getCachedRawSettings();
   // The Instagram token is only read server-side by the feed section.
-  return resolveMedia({ ...settings, instagram: { accessToken: '' } });
+  return resolveMedia({ ...settings, instagram: { accessToken: '', tokenRefreshedAt: '' } });
 }, 'settings');
 
 /** The Instagram token, kept out of the settings sent to pages. */
 export const getInstagramToken = cachedRead(async () => (await getCachedRawSettings()).instagram.accessToken, 'instagram-token');
+
+/** When the token was last saved or refreshed, so the feed knows whether to renew it. */
+export const getInstagramTokenAge = cachedRead(async () => (await getCachedRawSettings()).instagram.tokenRefreshedAt, 'instagram-token-age');
 
 type PageRow = Awaited<ReturnType<typeof db.orm.pages.create>>;
 

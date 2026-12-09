@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { faviconUrls } from '@/lib/server/favicon';
+import { siteUrl } from '@/lib/site-url';
 import './globals.css';
 
 const manrope = Manrope({ variable: '--font-manrope', subsets: ['latin'], display: 'swap' });
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // The favicon is chosen in Admin → Settings → General and applies to the site and the admin panel.
   const favicon = await faviconUrls();
   return {
-    metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
+    metadataBase: new URL(siteUrl()),
     icons: favicon
       ? {
           icon: [

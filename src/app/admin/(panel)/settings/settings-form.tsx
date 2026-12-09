@@ -11,6 +11,7 @@ import { useAction } from '@/components/admin/common';
 import { SETTINGS_TABS } from '@/lib/settings-fields';
 import type { SiteSettings, WeeklySlots } from '@/lib/settings';
 import { saveSettings } from '@/app/admin/actions';
+import { InstagramStatus } from './instagram-status';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -68,6 +69,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
                   onChange={(v) => setSettings((s) => setAt(s as unknown as Obj, group.path, v) as unknown as SiteSettings)}
                 />
               </div>
+              {group.path[0] === 'instagram' && <InstagramStatus tokenKey={JSON.parse(saved).instagram?.accessToken ?? ''} />}
             </section>
           ))}
           {tab.value === 'booking' && (

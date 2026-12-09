@@ -4,12 +4,13 @@ import {
   createSmtpTransport, EMAIL_SETTINGS_KEY, parseStoredEmailConfig, smtpError, smtpFromEnv, toSmtpConfig, type SmtpConfig,
 } from '@/lib/email-config';
 import type { SiteSettings } from '@/lib/settings';
+import { siteUrl } from '@/lib/site-url';
 
 export type EmailStatus = 'sent' | 'skipped' | 'failed';
 
 /** Absolute link into the admin panel for owner alerts. */
 export function adminUrl(path: string) {
-  return `${(process.env.SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '')}${path}`;
+  return `${siteUrl()}${path}`;
 }
 
 export function renderTemplate(template: string, vars: Record<string, string>) {
@@ -38,7 +39,7 @@ function paragraphsHtml(text: string) {
 export function emailHtml(text: string, settings: SiteSettings) {
   const { gold, black, ivory } = settings.brand;
   const g = settings.general;
-  const site = process.env.SITE_URL ?? '';
+  const site = siteUrl();
   return `<!doctype html><html><body style="margin:0;background:${ivory};font-family:Georgia,'Times New Roman',serif;color:#222">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff">
