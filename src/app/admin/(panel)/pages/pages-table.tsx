@@ -128,7 +128,13 @@ export function PagesTable({ pages }: { pages: Row[] }) {
               disabled={pending || !title || !slug}
               onClick={() =>
                 run(() => createPage({ title, slug }), 'Page created', (r) => {
-                  if (r.ok && r.id) router.push(`/admin/pages/${r.id}`);
+                  if (r.ok && r.id) {
+                    setOpen(false);
+                    setTitle('');
+                    setSlug('');
+                    setSlugTouched(false);
+                    router.push(`/admin/pages/${r.id}`);
+                  }
                 })
               }
             >

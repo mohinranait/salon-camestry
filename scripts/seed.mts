@@ -125,7 +125,7 @@ async function main() {
   const planImg = await upload(await render.png(plan.svg), 'floor-plan-3813-sqft.png', 'image/png', 'Floor plan · 3,813 sq ft', 'Floor plan of Shear Chemistry Salon Suites showing 20 suites along a central corridor, the lobby, wash and dry lounge and breakroom', ['floor plan']);
   const scene = async (s: BuildScene, title: string, alt: string) => upload(await render.jpg(buildPhoto(s)), `build-${s}.jpg`, 'image/jpeg', title, alt, ['build-out']);
   const build = {
-    blueprint: await scene('blueprint', 'Approved permit drawings', 'Approved architectural permit drawings for the Moreland Avenue build-out'),
+    blueprint: await scene('blueprint', 'Architectural layout drawings', 'Architectural layout drawings for the Moreland Avenue build-out'),
     framing: await scene('framing', 'Suite wall framing', 'Freshly framed suite walls inside the 3,813 square foot space'),
     plumbing: await scene('plumbing', 'Rough-in plumbing', 'Copper and PEX rough-in plumbing for the wet suites and shampoo bowls'),
     finishes: await scene('finishes', 'Finish samples', 'Marble-look tile and gold trim finish samples for the suites'),
@@ -223,7 +223,7 @@ async function main() {
         section('buildTeaser', {
           eyebrow: 'The Build-Out',
           heading: 'Watch the formula come together.',
-          intro: 'Our commercial interior build-out is underway. Follow every phase, from permits to the final reveal, in our visual progress journal.',
+          intro: 'Our commercial interior build-out is underway. Follow every phase, from site prep to the final reveal, in our visual progress journal.',
           image: null,
           cta: { label: 'See the progress journal', href: '/build-out' },
         }, { theme: 'dark' }),
@@ -237,7 +237,7 @@ async function main() {
             { image: build.plumbing.ref(), caption: 'Rough-in plumbing for our wet suites and wash lounge.', href: '' },
             { image: build.finishes.ref(), caption: 'Finish samples just arrived. Black, gold and marble.', href: '' },
             { image: mood.ref(), caption: 'The mood board behind every suite.', href: '' },
-            { image: build.blueprint.ref(), caption: 'Permits approved! The build-out begins.', href: '' },
+            { image: build.blueprint.ref(), caption: 'Layout finalized! The build-out begins.', href: '' },
             { image: build.smartlock.ref(), caption: 'Sneak peek: smart-lock suite doors.', href: '' },
           ],
         }, { theme: 'ivory' }),
@@ -293,9 +293,9 @@ async function main() {
       slug: 'build-out',
       title: 'The Build-Out',
       seoTitle: 'Build-Out Progress Journal',
-      seoDescription: 'Follow the build-out of Shear Chemistry Salon Suites on Moreland Avenue, from permits and framing to custom finishes and our May 2027 grand opening.',
+      seoDescription: 'Follow the build-out of Shear Chemistry Salon Suites on Moreland Avenue, from site prep and framing to custom finishes and our May 2027 grand opening.',
       sections: [
-        section('pageHeader', { eyebrow: 'Visual progress journal', heading: 'The evolution of Shear Chemistry.', intro: 'From approved permits to the final reveal, here is every phase of our journey to the May 2027 opening.', background: build.framing.ref() }, { theme: 'dark' }),
+        section('pageHeader', { eyebrow: 'Visual progress journal', heading: 'The evolution of Shear Chemistry.', intro: 'From initial site prep to the final reveal, here is every phase of our journey to the May 2027 opening.', background: build.framing.ref() }, { theme: 'dark' }),
         section('milestones', { eyebrow: 'May 2027 milestone tracker', heading: 'Four phases to opening day.', intro: 'We update this tracker as each phase moves forward.', showGauge: true }, { theme: 'dark' }),
         section('buildGallery', { eyebrow: 'Behind the build', heading: 'Photos, videos & finish samples.', intro: 'Tap any image to view it full screen.' }, { theme: 'ivory' }),
         section('ctaBanner', { eyebrow: 'Be first through the doors', heading: 'Want a front-row seat to the reveal?', intro: 'Founding Members get first access to finished-suite walkthroughs.', background: null, ...siteCta }, { theme: 'dark', phase: 'phase1' }),
@@ -416,7 +416,7 @@ async function main() {
 
   /* ----------------------------- Collections ----------------------------- */
   const milestones = [
-    { title: 'Permits & Prep', dateLabel: 'October – November 2026', status: 'completed', caption: 'Lease signed, architectural drawings finalized and building permits **approved**. Demolition and site prep are complete.', gallery: [build.blueprint.ref(), mood.ref()] },
+    { title: 'Site Prep & Demolition', dateLabel: 'October – November 2026', status: 'completed', caption: 'Lease signed, architectural layout finalized, and initial demolition and site prep are complete.', gallery: [build.blueprint.ref(), mood.ref()] },
     { title: 'Framing & Plumbing', dateLabel: 'December 2026 – January 2027', status: 'in-progress', caption: 'Suite walls are framed and rough-in plumbing is going in for the wet suites and the Wash & Dry Lounge.', gallery: [build.framing.ref(), build.plumbing.ref()] },
     { title: 'Custom Finishes & Smart Locks', dateLabel: 'February – April 2027', status: 'upcoming', caption: 'Tile, cabinetry, lighting and black-and-gold signage go in, along with smart locks on every suite.', gallery: [build.finishes.ref(), build.smartlock.ref()] },
     { title: 'Final Reveal & May 2027 Opening', dateLabel: 'May 2027', status: 'upcoming', caption: 'Final walkthroughs, Founding Member move-in and our grand opening celebration on Moreland Avenue.', gallery: [build.reveal.ref()] },

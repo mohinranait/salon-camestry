@@ -34,7 +34,13 @@ export function useAction() {
         } else toast.error(result.error);
         after?.(result);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Something went wrong');
+        console.error('[useAction] action error:', err);
+        const msg = err instanceof Error ? err.message : 'Something went wrong';
+        toast.error(
+          msg.includes('Minified React error #441') || msg.includes('Server Components render')
+            ? 'Server error while updating the page. Please refresh and check the server logs.'
+            : msg,
+        );
       }
     });
   }

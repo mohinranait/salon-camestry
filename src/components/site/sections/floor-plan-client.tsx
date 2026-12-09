@@ -29,7 +29,7 @@ export function FloorPlanClient({ image, hotspots }: { image: ResolvedMediaRef; 
             type="button"
             aria-label={h.title}
             aria-pressed={active === i}
-            onClick={() => setActive(active === i ? null : i)}
+            onClick={() => setActive(i)}
             onMouseEnter={() => setActive(i)}
             className={cn(
               'absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold shadow-lg transition-all md:size-9',

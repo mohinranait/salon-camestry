@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/prisma/db';
 import { createSession, destroySession, requireAdmin } from '@/lib/server/auth';
-import { expireSiteCache } from '@/lib/server/cache';
+import { expirePagesListCache, expireSiteCache } from '@/lib/server/cache';
 import { getRawSettings, SETTINGS_KEY } from '@/lib/server/data';
 import { adminUrl, renderTemplate, sendEmail } from '@/lib/server/email';
 import { formatDate, formatTime } from '@/lib/booking';
@@ -119,16 +119,16 @@ export async function createPage(input: { title: string; slug: string }): Promis
       title,
       status: 'draft',
       availability: 'all',
-      sections: [
+      sections: asJson([
         { id: crypto.randomUUID(), type: 'pageHeader', enabled: true, phase: 'all', anchor: '', theme: 'dark', data: { eyebrow: '', heading: title, intro: '', background: null } },
-      ],
+      ]),
       seoTitle: title,
       seoDescription: '',
       ogImage: null,
       noIndex: false,
       order: (last?.order ?? 0) + 1,
     });
-    refreshSite();
+    expirePagesListCache();
     return { ok: true, id: page.id };
   } catch (e) {
     return fail(e);

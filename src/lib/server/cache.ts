@@ -15,6 +15,12 @@ export function expireSiteCache() {
   warmAfterResponse();
 }
 
+/** Light cache invalidation for admin-only mutations (e.g. creating a draft page). */
+export function expirePagesListCache() {
+  updateTag(CONTENT_TAG);
+  revalidatePath('/admin/pages');
+}
+
 /** Same, from Route Handlers, where updateTag is not available. */
 export function expireSiteCacheFromRoute() {
   revalidateTag(CONTENT_TAG, { expire: 0 });
