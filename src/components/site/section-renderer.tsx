@@ -5,7 +5,7 @@ import {
   CtaBannerSection, FormulaSection, GallerySection, HeroSection, PageHeaderSection, RichTextSection, SplitContentSection,
   StatsSection,
 } from './sections/basic';
-import { BuildGallerySection, BuildTeaserSection, MilestonesSection } from './sections/build';
+import { BeforeAfterSection, BuildGallerySection, BuildTeaserSection, MilestonesSection } from './sections/build';
 import { FaqSection, FloorPlanSection, InstagramSection, LocationSection, SuiteTypesSection } from './sections/content';
 import { DirectorySection, TourBookingSection, WaitlistSection } from './sections/forms';
 import type { SectionProps } from './sections/types';
@@ -22,6 +22,7 @@ const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   floorPlan: FloorPlanSection,
   milestones: MilestonesSection,
   buildGallery: BuildGallerySection,
+  beforeAfter: BeforeAfterSection,
   gallery: GallerySection,
   waitlistForm: WaitlistSection,
   location: LocationSection,

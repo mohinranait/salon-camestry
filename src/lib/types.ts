@@ -101,6 +101,9 @@ export type MemberDoc = {
   businessName: string;
   suiteNumber: string;
   specialty: string;
+  services: string[];
+  phone: string;
+  email: string;
   headshot: ResolvedMediaRef | null;
   bio: string;
   instagram: string;

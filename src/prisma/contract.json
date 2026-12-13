@@ -641,6 +641,13 @@
                   "kind": "scalar"
                 }
               },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
               "featured": {
                 "nullable": false,
                 "type": {
@@ -686,10 +693,27 @@
                   "kind": "scalar"
                 }
               },
+              "phone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
               "published": {
                 "nullable": false,
                 "type": {
                   "codecId": "mongo/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "services": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
                   "kind": "scalar"
                 }
               },
@@ -731,6 +755,9 @@
                 "createdAt": {
                   "field": "createdAt"
                 },
+                "email": {
+                  "field": "email"
+                },
                 "featured": {
                   "field": "featured"
                 },
@@ -749,8 +776,14 @@
                 "order": {
                   "field": "order"
                 },
+                "phone": {
+                  "field": "phone"
+                },
                 "published": {
                   "field": "published"
+                },
+                "services": {
+                  "field": "services"
                 },
                 "specialty": {
                   "field": "specialty"
@@ -1701,6 +1734,9 @@
                     "createdAt": {
                       "bsonType": "date"
                     },
+                    "email": {
+                      "bsonType": "string"
+                    },
                     "featured": {
                       "bsonType": "bool"
                     },
@@ -1736,8 +1772,17 @@
                     "order": {
                       "bsonType": "int"
                     },
+                    "phone": {
+                      "bsonType": "string"
+                    },
                     "published": {
                       "bsonType": "bool"
+                    },
+                    "services": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "string"
+                      }
                     },
                     "specialty": {
                       "bsonType": "string"
@@ -1755,11 +1800,14 @@
                     "bookingUrl",
                     "businessName",
                     "createdAt",
+                    "email",
                     "featured",
                     "instagram",
                     "name",
                     "order",
+                    "phone",
                     "published",
+                    "services",
                     "specialty",
                     "suiteNumber",
                     "updatedAt"
@@ -2187,7 +2235,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "6c706b6d1429307f800991dd4e0f70e5dc1f5b45b0fc2b4ab133091bf8fd74f2"
+    "storageHash": "bce8f5567f6969c37a0d90f59f588af915d1e6809b5754a517fd21bfc65732b7"
   },
   "execution": {
     "executionHash": "41d230c727b191923b7c27b9e20a5c2704eca44fa190b0bb94de27e0703782a8",

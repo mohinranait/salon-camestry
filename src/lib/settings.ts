@@ -106,34 +106,34 @@ export type SiteSettings = {
 export const DEFAULT_SETTINGS: SiteSettings = {
   general: {
     siteName: 'Shear Chemistry Salon Suites',
-    tagline: 'Where artistry meets business chemistry.',
+    tagline: 'The perfect formula: Upscale suites, balanced rates',
     logo: null,
     logoLight: null,
     favicon: null,
-    email: 'hello@shearchemistrysuites.com',
-    phone: '(404) 555-0134',
-    street: '1341 Moreland Avenue',
+    email: 'hello@shearchemistry.com',
+    phone: '(404) 530-9608',
+    street: '1341 Moreland Avenue SE',
     suite: 'Suite 201',
     city: 'Atlanta',
     state: 'GA',
     zip: '30316',
     hours: 'Pros: 24/7 smart-lock access · Tours by appointment',
     footerText:
-      'An upscale, 20-suite turnkey studio for independent beauty and wellness professionals in Southeast Atlanta.',
+      'A brand-new 2nd-floor salon suite facility with elevator access for independent beauty professionals in Southeast Atlanta.',
   },
   phase: {
     current: 'phase1',
-    openingLabel: 'May 2027',
-    phase1Cta: { label: 'Join VIP Waitlist', href: '/founding-members#waitlist' },
-    phase2Cta: { label: 'Book a Tour', href: '/book-a-tour' },
+    openingLabel: 'Spring 2027',
+    phase1Cta: { label: 'Reserve Your Element', href: '/founding-members#waitlist' },
+    phase2Cta: { label: 'Test the Chemistry', href: '/book-a-tour' },
   },
   announcement: {
     enabled: true,
-    text: 'Coming May 2027 to Moreland Ave • Now Accepting Founding Member Inquiries',
-    linkLabel: 'Join the list',
+    text: 'Coming Spring 2027 to Moreland Ave • Now Accepting Founding Member Inquiries',
+    linkLabel: 'Reserve Your Element',
     linkHref: '/founding-members#waitlist',
     phase2Text: 'Now Open on Moreland Ave • Private Suite Tours Available',
-    phase2LinkLabel: 'Book a tour',
+    phase2LinkLabel: 'Test the Chemistry',
     phase2LinkHref: '/book-a-tour',
   },
   navigation: {
@@ -141,22 +141,22 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       { label: 'Home', href: '/', phase: 'all' },
       { label: 'The Suites', href: '/suites', phase: 'all' },
       { label: 'The Build-Out', href: '/build-out', phase: 'all' },
-      { label: 'Founding Members', href: '/founding-members', phase: 'phase1' },
+      { label: 'Founding Members & Location', href: '/founding-members', phase: 'phase1' },
       { label: 'Visit & FAQ', href: '/founding-members', phase: 'phase2' },
       { label: 'Find a Beauty Pro', href: '/find-a-pro', phase: 'phase2' },
     ],
     footer: [
       { label: 'The Suites', href: '/suites', phase: 'all' },
       { label: 'The Build-Out', href: '/build-out', phase: 'all' },
-      { label: 'Founding Members & FAQ', href: '/founding-members', phase: 'phase1' },
+      { label: 'Founding Members & Location', href: '/founding-members', phase: 'phase1' },
       { label: 'Location & FAQ', href: '/founding-members', phase: 'phase2' },
       { label: 'Find a Beauty Pro', href: '/find-a-pro', phase: 'phase2' },
       { label: 'Book a Tour', href: '/book-a-tour', phase: 'phase2' },
     ],
   },
   social: {
-    instagramHandle: 'shearchemistrysuites',
-    instagramUrl: 'https://instagram.com/shearchemistrysuites',
+    instagramHandle: 'shearchemistry',
+    instagramUrl: 'https://instagram.com/shearchemistry',
     facebookUrl: '',
     tiktokUrl: '',
     youtubeUrl: '',
@@ -166,7 +166,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     titleTemplate: '%s | Shear Chemistry',
     defaultTitle: 'Luxury Salon Suites in Southeast Atlanta | Shear Chemistry',
     defaultDescription:
-      'Upscale turnkey salon suites for rent on Moreland Ave in Southeast Atlanta: 20 private wet & dry suites, 24/7 access and a shared wash & dry lounge.',
+      'Upscale turnkey salon suites for rent on Moreland Ave in Southeast Atlanta: 20 private suites, 24/7 access, elevator access and The Shampoo Lab.',
     keywords:
       'salon suites Atlanta, salon suites for rent Atlanta, Southeast Atlanta salon suites, Moreland Avenue salon, beauty suites East Atlanta, salon studio rental',
     ogImage: null,
@@ -184,25 +184,20 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   emails: {
     fromName: 'Shear Chemistry Salon Suites',
-    fromEmail: 'hello@shearchemistrysuites.com',
-    notifyEmail: 'owner@shearchemistrysuites.com',
+    fromEmail: 'hello@shearchemistry.com',
+    notifyEmail: 'hello@shearchemistry.com',
     waitlistWelcome: {
       enabled: true,
-      subject: 'Welcome to the Founding Member VIP List, {{firstName}}',
+      subject: "You're on the list! Welcome to Shear Chemistry VIP",
       body: `Hi {{firstName}},
 
-Thank you for joining the Shear Chemistry Founding Member VIP Waitlist. You're officially on the list for our {{suitePreference}} suites.
+Thank you for joining the Founding Member VIP Waitlist for Shear Chemistry Salon Suites at 1341 Moreland Ave SE! You now have priority access to floor plan selections, construction updates, and private tour invitations as we approach our Spring 2027 opening.
 
-What happens next:
-• You'll get build-out updates and first look at the finished suites.
-• Founding Members receive priority suite selection before public leasing opens.
-• We'll reach out personally to schedule your private tour once walkthroughs are safe in Spring 2027.
+Keep an eye on your inbox—and follow our live build-out progress on Instagram @shearchemistry.
 
-Follow the build on Instagram: @shearchemistrysuites
-
-With chemistry,
+Warmly,
 The Shear Chemistry Team
-1341 Moreland Avenue, Suite 201, Atlanta, GA 30316`,
+1341 Moreland Avenue SE, Suite 201, Atlanta, GA 30316`,
     },
     leadAlert: { enabled: true },
     tourConfirmation: {
@@ -274,7 +269,7 @@ The Shear Chemistry Team`,
     ],
     suiteSizes: ['Single', 'Double', 'Not sure yet'],
     suiteTypes: ['Wet (with shampoo bowl)', 'Dry', 'Not sure yet'],
-    moveInOptions: ['May 2027 (Grand Opening)', 'Summer 2027', 'Fall 2027', 'Just exploring'],
+    moveInOptions: ['Spring 2027 (Grand Opening)', 'Summer 2027', 'Fall 2027', 'Just exploring'],
   },
   directory: {
     specialties: ['Hair', 'Lashes', 'Esthetics', 'Nails', 'Barbering', 'Wellness'],

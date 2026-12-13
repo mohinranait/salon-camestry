@@ -116,6 +116,9 @@ model Member {
   businessName String
   suiteNumber  String
   specialty    String
+  services     String[]
+  phone        String
+  email        String
   headshot     MediaRef?
   bio          String
   instagram    String

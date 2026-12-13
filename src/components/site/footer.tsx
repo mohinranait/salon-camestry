@@ -22,6 +22,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr] md:py-20">
         <div className="space-y-6">
           <Wordmark name={g.siteName} />
+          {g.tagline && <p className="text-xs font-semibold tracking-[0.16em] text-sc-gold uppercase">{g.tagline}</p>}
           <p className="max-w-sm text-sm leading-relaxed text-sc-ivory/60">{g.footerText}</p>
           <ButtonLink link={primaryCta(settings)} />
         </div>

@@ -42,6 +42,7 @@ const META: Record<string, Meta> = {
   buildTeaser: { icon: HardHat, group: 'build', tone: TONES.orange },
   milestones: { icon: Milestone, group: 'build', tone: TONES.orange },
   buildGallery: { icon: GalleryVerticalEnd, group: 'build', tone: TONES.orange },
+  beforeAfter: { icon: Columns2, group: 'build', tone: TONES.orange },
   floorPlan: { icon: DraftingCompass, group: 'build', tone: TONES.orange },
   waitlistForm: { icon: Crown, group: 'leads', tone: TONES.emerald },
   tourBooking: { icon: CalendarCheck, group: 'leads', tone: TONES.emerald },

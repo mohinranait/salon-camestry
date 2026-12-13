@@ -46,7 +46,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       )}
       {children}
       <SiteFooter settings={settings} />
-      <StickyCta cta={primaryCta(settings)} />
+      <StickyCta
+        cta={{
+          label: settings.phase.current === 'phase2' ? 'Book a Tour' : 'Join VIP Waitlist',
+          href: primaryCta(settings).href,
+        }}
+      />
       <RevealObserver />
     </div>
   );

@@ -5,6 +5,7 @@ import type { LinkValue, MilestoneDoc } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { EvolutionGauge } from '../gauge';
 import { ButtonLink, Eyebrow, Heading, media, SectionIntro, SectionShell, SiteMedia, str } from '../primitives';
+import { BeforeAfterClient, type BeforeAfterPair } from './before-after-client';
 import { BuildGalleryClient } from './build-gallery-client';
 import type { SectionProps } from './types';
 
@@ -134,6 +135,17 @@ export async function BuildGallerySection({ section }: SectionProps) {
     <SectionShell theme={section.theme} anchor={section.anchor}>
       <SectionIntro eyebrow={str(d.eyebrow)} heading={str(d.heading)} intro={<RichText text={d.intro} />} />
       <BuildGalleryClient groups={groups} />
+    </SectionShell>
+  );
+}
+
+export function BeforeAfterSection({ section }: SectionProps) {
+  const d = section.data;
+  const pairs = Array.isArray(d.pairs) ? (d.pairs as BeforeAfterPair[]) : [];
+  return (
+    <SectionShell theme={section.theme} anchor={section.anchor}>
+      <SectionIntro eyebrow={str(d.eyebrow)} heading={str(d.heading)} intro={<RichText text={d.intro} />} />
+      <BeforeAfterClient pairs={pairs} />
     </SectionShell>
   );
 }

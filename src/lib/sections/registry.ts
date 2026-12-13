@@ -166,6 +166,31 @@ export const SECTIONS: SectionDefinition[] = [
     fields: [eyebrow, heading, intro],
   },
   {
+    type: 'beforeAfter',
+    label: 'Before & After transformation',
+    description: 'Interactive slider comparing raw shell or construction photos against finished renderings.',
+    fields: [
+      eyebrow,
+      heading,
+      intro,
+      {
+        type: 'list',
+        name: 'pairs',
+        label: 'Comparisons',
+        itemLabel: 'Transformation',
+        titleField: 'title',
+        fields: [
+          { type: 'text', name: 'title', label: 'Title', placeholder: 'Suite Corridor Transformation' },
+          { type: 'textarea', name: 'caption', label: 'Caption', rows: 2 },
+          { type: 'text', name: 'beforeLabel', label: 'Before label', placeholder: 'Before' },
+          { type: 'image', name: 'beforeImage', label: 'Before photo', accept: 'image' },
+          { type: 'text', name: 'afterLabel', label: 'After label', placeholder: 'After' },
+          { type: 'image', name: 'afterImage', label: 'After photo', accept: 'image' },
+        ],
+      },
+    ],
+  },
+  {
     type: 'gallery',
     label: 'Gallery',
     description: 'Free-form grid of photos and videos.',

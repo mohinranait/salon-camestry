@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6c706b6d1429307f800991dd4e0f70e5dc1f5b45b0fc2b4ab133091bf8fd74f2'>;
+  StorageHashBase<'bce8f5567f6969c37a0d90f59f588af915d1e6809b5754a517fd21bfc65732b7'>;
 export type ExecutionHash =
   ExecutionHashBase<'41d230c727b191923b7c27b9e20a5c2704eca44fa190b0bb94de27e0703782a8'>;
 export type ProfileHash =
@@ -131,13 +131,16 @@ export namespace Models {
     bookingUrl: FieldOutputTypes['__unbound__']['Member']['bookingUrl'];
     businessName: FieldOutputTypes['__unbound__']['Member']['businessName'];
     createdAt: FieldOutputTypes['__unbound__']['Member']['createdAt'];
+    email: FieldOutputTypes['__unbound__']['Member']['email'];
     featured: FieldOutputTypes['__unbound__']['Member']['featured'];
     headshot: FieldOutputTypes['__unbound__']['Member']['headshot'];
     id: FieldOutputTypes['__unbound__']['Member']['id'];
     instagram: FieldOutputTypes['__unbound__']['Member']['instagram'];
     name: FieldOutputTypes['__unbound__']['Member']['name'];
     order: FieldOutputTypes['__unbound__']['Member']['order'];
+    phone: FieldOutputTypes['__unbound__']['Member']['phone'];
     published: FieldOutputTypes['__unbound__']['Member']['published'];
+    services: FieldOutputTypes['__unbound__']['Member']['services'];
     specialty: FieldOutputTypes['__unbound__']['Member']['specialty'];
     suiteNumber: FieldOutputTypes['__unbound__']['Member']['suiteNumber'];
     updatedAt: FieldOutputTypes['__unbound__']['Member']['updatedAt'];
@@ -480,6 +483,7 @@ type ContractBase = Omit<
                     readonly bookingUrl: { readonly bsonType: 'string' };
                     readonly businessName: { readonly bsonType: 'string' };
                     readonly createdAt: { readonly bsonType: 'date' };
+                    readonly email: { readonly bsonType: 'string' };
                     readonly featured: { readonly bsonType: 'bool' };
                     readonly headshot: {
                       readonly oneOf: readonly [
@@ -498,7 +502,12 @@ type ContractBase = Omit<
                     readonly instagram: { readonly bsonType: 'string' };
                     readonly name: { readonly bsonType: 'string' };
                     readonly order: { readonly bsonType: 'int' };
+                    readonly phone: { readonly bsonType: 'string' };
                     readonly published: { readonly bsonType: 'bool' };
+                    readonly services: {
+                      readonly bsonType: 'array';
+                      readonly items: { readonly bsonType: 'string' };
+                    };
                     readonly specialty: { readonly bsonType: 'string' };
                     readonly suiteNumber: { readonly bsonType: 'string' };
                     readonly updatedAt: { readonly bsonType: 'date' };
@@ -509,11 +518,14 @@ type ContractBase = Omit<
                     'bookingUrl',
                     'businessName',
                     'createdAt',
+                    'email',
                     'featured',
                     'instagram',
                     'name',
                     'order',
+                    'phone',
                     'published',
+                    'services',
                     'specialty',
                     'suiteNumber',
                     'updatedAt',
@@ -1154,6 +1166,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
               };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
               readonly featured: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/bool@1' };
@@ -1184,9 +1200,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
               };
+              readonly phone: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
               readonly published: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/bool@1' };
+              };
+              readonly services: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+                readonly many: { readonly elementNullable: false };
               };
               readonly specialty: {
                 readonly nullable: false;
@@ -1209,13 +1234,16 @@ type ContractBase = Omit<
                 readonly bookingUrl: { readonly field: 'bookingUrl' };
                 readonly businessName: { readonly field: 'businessName' };
                 readonly createdAt: { readonly field: 'createdAt' };
+                readonly email: { readonly field: 'email' };
                 readonly featured: { readonly field: 'featured' };
                 readonly headshot: { readonly field: 'headshot' };
                 readonly id: { readonly field: '_id' };
                 readonly instagram: { readonly field: 'instagram' };
                 readonly name: { readonly field: 'name' };
                 readonly order: { readonly field: 'order' };
+                readonly phone: { readonly field: 'phone' };
                 readonly published: { readonly field: 'published' };
+                readonly services: { readonly field: 'services' };
                 readonly specialty: { readonly field: 'specialty' };
                 readonly suiteNumber: { readonly field: 'suiteNumber' };
                 readonly updatedAt: { readonly field: 'updatedAt' };
