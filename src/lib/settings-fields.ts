@@ -226,19 +226,20 @@ export const SETTINGS_TABS: SettingsTab[] = [
     label: 'Form options',
     groups: [
       {
-        title: 'Founding Member form choices',
+        title: 'Shared suite & license options',
+        description: 'Changes here automatically update the public inquiry forms and the matching Admin dropdowns.',
         path: ['forms'],
         fields: [
-          { type: 'stringList', name: 'specialties', label: 'Specialty / license types' },
-          { type: 'stringList', name: 'suiteSizes', label: 'Suite sizes' },
-          { type: 'stringList', name: 'suiteTypes', label: 'Wet / dry options' },
-          { type: 'stringList', name: 'moveInOptions', label: 'Target move-in options' },
+          { type: 'stringList', name: 'specialties', label: 'Specialty / license types', help: 'Used in the Founding Member waitlist and Book a Tour forms.' },
+          { type: 'stringList', name: 'suiteSizes', label: 'Suite sizes', help: 'Reused in the Founding Member form and Admin → Suites Size dropdown ("Not sure yet" is form-only).' },
+          { type: 'stringList', name: 'suiteTypes', label: 'Wet / dry options', help: 'Reused in the Founding Member form, Admin → Suites Wet or dry dropdown, and /suites cards ("Not sure yet" is form-only).' },
+          { type: 'stringList', name: 'moveInOptions', label: 'Target move-in options', help: 'Used in the Founding Member waitlist form.' },
         ],
       },
       {
         title: 'Directory filters',
         path: ['directory'],
-        fields: [{ type: 'stringList', name: 'specialties', label: 'Specialty categories', help: 'Filter buttons on “Find a Beauty Pro”' }],
+        fields: [{ type: 'stringList', name: 'specialties', label: 'Specialty categories', help: 'Reused in Admin → Members specialty dropdown and the “Find a Beauty Pro” filter bar.' }],
       },
     ],
   },

@@ -268,7 +268,7 @@ The Shear Chemistry Team`,
       'Other',
     ],
     suiteSizes: ['Single', 'Double', 'Not sure yet'],
-    suiteTypes: ['Wet (with shampoo bowl)', 'Dry', 'Not sure yet'],
+    suiteTypes: ['Wet (with shampoo bowl)', 'Dry', 'Dry & Wet', 'Not sure yet'],
     moveInOptions: ['Spring 2027 (Grand Opening)', 'Summer 2027', 'Fall 2027', 'Just exploring'],
   },
   directory: {

@@ -22,7 +22,7 @@ export default async function MembersPage() {
         collection="members"
         singular="pro"
         items={JSON.parse(JSON.stringify(members))}
-        fields={memberFields(settings.directory.specialties)}
+        fields={memberFields(settings.directory.specialties, members.map((m) => m.specialty))}
         defaults={{ specialty: settings.directory.specialties[0] ?? 'Hair', published: true }}
       />
     </>

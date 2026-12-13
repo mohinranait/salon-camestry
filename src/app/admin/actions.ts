@@ -211,8 +211,8 @@ const milestoneSchema = z.object({
 
 const suiteSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(80),
-  size: z.enum(['single', 'double']),
-  wetDry: z.enum(['wet', 'dry']),
+  size: z.string().trim().min(1, 'Size is required').max(60),
+  wetDry: z.string().trim().min(1, 'Wet or dry type is required').max(60),
   count: z.coerce.number().int().min(0).max(100),
   available: z.coerce.number().int().min(0).max(100),
   sqft: z.string().trim().max(40),

@@ -16,17 +16,19 @@ export async function SuiteTypesSection({ section, settings }: SectionProps) {
   const suites = await getSuites();
   const included = arr<string>(d.included);
   const total = suites.reduce((s, x) => s + x.count, 0);
+  const threeTier = suites.length === 3;
+  const shortTag = (v: string) => (v === 'wet-dry' ? 'Dry & Wet' : v.replace(/\s*\([^)]*\)/g, '').trim());
   return (
     <SectionShell theme={section.theme} anchor={section.anchor}>
       <SectionIntro eyebrow={str(d.eyebrow)} heading={str(d.heading)} intro={<RichText text={d.intro} />} />
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className={cn('grid gap-6', threeTier ? 'lg:grid-cols-3' : 'md:grid-cols-2')}>
         {suites.map((s) => (
           <article key={s.id} className="reveal group flex flex-col overflow-hidden border border-current/10 bg-current/[0.02]">
             <div className="relative aspect-[16/10] overflow-hidden bg-sc-black">
-              {s.image && <SiteMedia value={s.image} sizes="(min-width: 768px) 50vw, 100vw" className="transition-transform duration-1000 group-hover:scale-105" />}
+              {s.image && <SiteMedia value={s.image} sizes={threeTier ? '(min-width: 1024px) 33vw, 100vw' : '(min-width: 768px) 50vw, 100vw'} className="transition-transform duration-1000 group-hover:scale-105" />}
               <div className="absolute top-4 left-4 flex gap-2">
-                <span className="rounded-full bg-sc-black/80 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sc-gold uppercase backdrop-blur">{s.size}</span>
-                <span className="rounded-full bg-sc-black/80 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sc-ivory uppercase backdrop-blur">{s.wetDry}</span>
+                <span className="rounded-full bg-sc-black/80 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sc-gold uppercase backdrop-blur">{shortTag(s.size)}</span>
+                <span className="rounded-full bg-sc-black/80 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sc-ivory uppercase backdrop-blur">{shortTag(s.wetDry)}</span>
               </div>
             </div>
             <div className="flex flex-1 flex-col gap-4 p-7">
@@ -40,7 +42,7 @@ export async function SuiteTypesSection({ section, settings }: SectionProps) {
               <p className="text-sm leading-relaxed opacity-75">{s.summary}</p>
               <RichText text={s.description} className="text-sm leading-relaxed opacity-65" />
               {s.features.length > 0 && (
-                <ul className="grid gap-2 text-sm sm:grid-cols-2">
+                <ul className={cn('grid gap-2 text-sm', !threeTier && 'sm:grid-cols-2')}>
                   {s.features.map((f) => (
                     <li key={f} className="flex gap-2.5">
                       <span className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-sc-gold" /> {f}

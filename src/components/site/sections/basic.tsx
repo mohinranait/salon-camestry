@@ -18,33 +18,38 @@ export function HeroSection({ section, settings, index }: SectionProps) {
     <SectionShell theme={section.theme} anchor={section.anchor} bleed className="overflow-hidden">
       <div
         className={cn(
-          'relative flex items-end',
-          height === 'full' ? 'min-h-svh' : height === 'large' ? 'min-h-[80svh]' : 'min-h-[60svh]',
+          'relative flex items-center',
+          height === 'full'
+            ? 'min-h-[min(88svh,780px)]'
+            : height === 'large'
+              ? 'min-h-[min(76svh,680px)]'
+              : 'min-h-[min(58svh,540px)]',
         )}
       >
         {bg && (
           <div className="absolute inset-0">
-            <SiteMedia value={bg} priority={index === 0} background className="scale-[1.02]" />
+            <SiteMedia value={bg} priority={index === 0} background className="scale-[1.02] object-center" />
             <div className="absolute inset-0 bg-sc-black" style={{ opacity: overlay / 100 }} />
-            <div className="absolute inset-0 bg-linear-to-t from-sc-black via-sc-black/30 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-r from-sc-black/90 via-sc-black/55 to-sc-black/15" />
+            <div className="absolute inset-0 bg-linear-to-b from-sc-black/60 via-transparent to-sc-black/85" />
           </div>
         )}
-        <div className="relative mx-auto w-full max-w-7xl px-5 pt-36 pb-16 sm:px-8 md:pb-24">
-          <div className="max-w-4xl space-y-7">
+        <div className="relative mx-auto w-full max-w-7xl px-5 pt-28 pb-16 sm:px-8 md:pt-32 md:pb-20">
+          <div className="max-w-2xl space-y-6">
             <Eyebrow className="reveal">{str(d.eyebrow)}</Eyebrow>
-            <h1 className="reveal font-display text-[44px] leading-[0.98] font-medium tracking-tight text-balance sm:text-6xl md:text-7xl lg:text-[88px]">
+            <h1 className="reveal font-display text-[42px] leading-[1.02] font-medium tracking-tight text-balance sm:text-6xl md:text-7xl lg:text-[78px]">
               <Highlighted text={str(d.heading)} highlight={str(d.highlight)} />
             </h1>
-            <RichText text={d.subheading} className="reveal max-w-2xl text-base leading-relaxed opacity-80 md:text-xl" />
+            <RichText text={d.subheading} className="reveal max-w-xl text-base leading-relaxed opacity-85 md:text-lg" />
             <div className="reveal flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
               <ButtonLink link={cta} />
               <ButtonLink link={secondary} variant="outline" />
             </div>
             {badges.length > 0 && (
-              <ul className="reveal flex flex-wrap gap-x-6 gap-y-2 pt-4 text-[11px] font-semibold tracking-[0.25em] uppercase opacity-70">
+              <ul className="reveal flex flex-wrap gap-x-6 gap-y-2.5 border-t border-sc-ivory/15 pt-5 text-[11px] font-semibold tracking-[0.24em] uppercase opacity-80">
                 {badges.map((b) => (
                   <li key={b} className="flex items-center gap-2">
-                    <span className="size-1 rotate-45 bg-sc-gold" /> {b}
+                    <span className="size-1.5 rotate-45 bg-sc-gold" /> {b}
                   </li>
                 ))}
               </ul>
