@@ -29,6 +29,7 @@ export async function BuildTeaserSection({ section, settings }: SectionProps) {
   const milestones = await getMilestones();
   const progress = buildProgress(milestones);
   const image = media(d.image);
+  const isPortrait = Boolean(image?.media?.width && image?.media?.height && image.media.height > image.media.width);
   const latest =
     [...milestones].reverse().find((m) => m.status !== 'upcoming' && m.gallery.length) ??
     milestones.find((m) => m.status === 'in-progress');
@@ -58,9 +59,34 @@ export async function BuildTeaserSection({ section, settings }: SectionProps) {
         <div className="reveal space-y-8">
           <EvolutionGauge progress={progress} milestones={milestones} label={`To ${settings.phase.openingLabel} opening`} />
           {image ? (
-            <div className="relative aspect-[16/10] overflow-hidden">
-              <SiteMedia value={image} sizes="(min-width: 1024px) 50vw, 100vw" />
-            </div>
+            isPortrait ? (
+              <div className="flex flex-col items-center gap-6 rounded-xs border border-sc-gold/25 bg-white/[0.03] p-4 sm:flex-row sm:items-stretch sm:p-5">
+                <div className="relative aspect-[9/16] w-full max-w-[220px] shrink-0 overflow-hidden rounded-xs border border-sc-gold/30 bg-sc-black shadow-2xl">
+                  <SiteMedia value={image} sizes="(min-width: 640px) 220px, 70vw" />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 text-center sm:text-left">
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-semibold tracking-[0.3em] text-sc-gold uppercase">
+                      {image.media?.kind === 'video' ? 'Shell Space Walkthrough' : 'Featured Progress'}
+                    </p>
+                    {image.alt && <p className="text-sm leading-relaxed opacity-80">{image.alt}</p>}
+                  </div>
+                  {thumbs.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2">
+                      {thumbs.slice(0, 2).map((t, i) => (
+                        <div key={i} className="relative aspect-square overflow-hidden rounded-xs border border-white/10">
+                          <SiteMedia value={t} sizes="140px" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <SiteMedia value={image} sizes="(min-width: 1024px) 50vw, 100vw" />
+              </div>
+            )
           ) : (
             thumbs.length > 0 && (
               <div className="grid grid-cols-3 gap-2">

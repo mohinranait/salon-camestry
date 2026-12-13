@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["mongoose", "sharp"],
+  experimental: {
+    proxyClientMaxBodySize: "210mb",
+  },
   images: {
     // Media lives in Cloudinary, which resizes and converts images at its CDN.
     loader: "custom",

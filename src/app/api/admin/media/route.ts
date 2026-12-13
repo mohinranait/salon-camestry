@@ -1,12 +1,23 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { MongoAndExpr, MongoFieldFilter, MongoOrExpr } from '@prisma/orm-mongo/query-ast/execution';
 import { db } from '@/prisma/db';
 import { getSession } from '@/lib/server/auth';
-import { CloudinaryNotConfiguredError, createMedia, getCloudinaryCredentials, MAX_UPLOAD_BYTES, toMediaItem } from '@/lib/server/media';
+import { CloudinaryNotConfiguredError, createMedia, getCloudinaryCredentials, MAX_UPLOAD_BYTES, registerDirectMedia, toMediaItem } from '@/lib/server/media';
+import { inferMimeType, isAllowedMime } from './shared';
 
 export const dynamic = 'force-dynamic';
 
-const ALLOWED = /^(image\/(jpeg|png|webp|gif|avif|svg\+xml)|video\/(mp4|webm|quicktime)|application\/pdf)$/;
+const registerSchema = z.object({
+  publicId: z.string().min(1).max(300),
+  resourceType: z.enum(['image', 'video', 'raw']),
+  url: z.url(),
+  size: z.number().int().nonnegative(),
+  width: z.number().int().positive().nullable().optional().default(null),
+  height: z.number().int().positive().nullable().optional().default(null),
+  originalName: z.string().min(1).max(255),
+  mimeType: z.string().max(120).optional().default(''),
+});
 
 function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -53,7 +64,42 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   if (!(await getSession())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const form = await request.formData();
+
+  const contentType = request.headers.get('content-type') ?? '';
+  if (contentType.includes('application/json')) {
+    const parsed = registerSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: 'Invalid upload metadata' }, { status: 400 });
+    const d = parsed.data;
+    const mimeType = inferMimeType(d.originalName, d.mimeType);
+    if (!isAllowedMime(mimeType)) {
+      return NextResponse.json({ error: `${d.originalName}: unsupported file type (${mimeType || 'unknown'})` }, { status: 400 });
+    }
+    try {
+      const row = await registerDirectMedia({
+        publicId: d.publicId,
+        resourceType: d.resourceType,
+        url: d.url,
+        size: d.size,
+        width: d.width ?? null,
+        height: d.height ?? null,
+        originalName: d.originalName,
+        mimeType,
+      });
+      return NextResponse.json({ items: [toMediaItem(row)], errors: [] }, { status: 201 });
+    } catch (err) {
+      return NextResponse.json({ error: err instanceof Error ? err.message : 'Failed to save media record' }, { status: 500 });
+    }
+  }
+
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch (err) {
+    return NextResponse.json(
+      { error: `Could not read uploaded file (${err instanceof Error ? err.message : 'request too large'})` },
+      { status: 400 },
+    );
+  }
   const files = form.getAll('files').filter((f): f is File => f instanceof File);
   if (files.length === 0) return NextResponse.json({ error: 'No files received' }, { status: 400 });
   if (!(await getCloudinaryCredentials())) {
@@ -63,8 +109,9 @@ export async function POST(request: Request) {
   const created = [];
   const errors: string[] = [];
   for (const file of files) {
-    if (!ALLOWED.test(file.type)) {
-      errors.push(`${file.name}: unsupported file type (${file.type || 'unknown'})`);
+    const mimeType = inferMimeType(file.name, file.type);
+    if (!isAllowedMime(mimeType)) {
+      errors.push(`${file.name}: unsupported file type (${mimeType || 'unknown'})`);
       continue;
     }
     if (file.size > MAX_UPLOAD_BYTES) {
@@ -73,7 +120,7 @@ export async function POST(request: Request) {
     }
     try {
       const buffer = Buffer.from(await file.arrayBuffer());
-      const row = await createMedia({ buffer, originalName: file.name, mimeType: file.type });
+      const row = await createMedia({ buffer, originalName: file.name, mimeType });
       created.push(toMediaItem(row));
     } catch (err) {
       errors.push(`${file.name}: ${err instanceof Error ? err.message : 'upload failed'}`);

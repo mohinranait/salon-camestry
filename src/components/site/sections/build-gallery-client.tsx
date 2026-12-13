@@ -37,9 +37,9 @@ export function Lightbox({ items, index, onClose, onIndex }: { items: (ResolvedM
           <X className="size-5" />
         </button>
       </div>
-      <div className="relative flex flex-1 items-center justify-center px-4 pb-6">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 pb-6">
         {item.media.kind === 'video' ? (
-          <video key={item.media.url} src={item.media.url} controls autoPlay playsInline className="max-h-full max-w-full" />
+          <video key={item.media.url} src={item.media.url} controls autoPlay playsInline className="max-h-full max-w-full object-contain" />
         ) : (
           <div className="relative h-full w-full">
             <Image src={item.media.url} alt={item.alt} fill sizes="100vw" className="object-contain" />
@@ -73,7 +73,7 @@ export function BuildGalleryClient({ groups }: { groups: Group[] }) {
 
   return (
     <div className="min-w-0 max-w-full">
-      <div className="mb-8 flex max-w-full gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">
+      <div className="mb-8 flex flex-wrap gap-2">
         {[{ id: 'all', title: 'All phases' }, ...groups].map((g) => (
           <button
             key={g.id}
@@ -93,6 +93,7 @@ export function BuildGalleryClient({ groups }: { groups: Group[] }) {
           <button
             key={`${item.mediaId}-${i}`}
             type="button"
+            aria-label={item.alt || item.caption || 'View media'}
             onClick={() => setOpen(i)}
             className={cn('group relative overflow-hidden bg-current/5', i % 5 === 0 ? 'col-span-2 row-span-2 aspect-square' : 'aspect-square')}
           >

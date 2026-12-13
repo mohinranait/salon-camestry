@@ -81,6 +81,35 @@ export function uploadToCloudinary(
   });
 }
 
+export function signCloudinaryUpload(
+  c: CloudinaryCredentials,
+  options: { filename: string; mimeType: string },
+) {
+  const resourceType: 'image' | 'video' | 'raw' = options.mimeType.startsWith('video/')
+    ? 'video'
+    : options.mimeType.startsWith('image/')
+      ? 'image'
+      : 'raw';
+  const base = options.filename.replace(/\.[^.]+$/, '');
+  const timestamp = Math.floor(Date.now() / 1000);
+  const params: Record<string, string | number> = {
+    folder: c.folder,
+    timestamp,
+    use_filename: 'true',
+    unique_filename: 'true',
+    filename_override: base,
+    ...(resourceType === 'raw' ? { public_id: `${base}-${randomBytes(3).toString('hex')}${options.filename.slice(base.length)}` } : {}),
+  };
+  const signature = cloudinary.utils.api_sign_request(params, c.apiSecret);
+  return {
+    uploadUrl: `https://api.cloudinary.com/v1_1/${c.cloudName}/${resourceType}/upload`,
+    apiKey: c.apiKey,
+    resourceType,
+    signature,
+    params,
+  };
+}
+
 export async function deleteFromCloudinary(c: CloudinaryCredentials, publicId: string, resourceType: string) {
   // The SDK types omit per-call credentials, but the API accepts them.
   const options = { ...auth(c), resource_type: resourceType, invalidate: true } as unknown as Parameters<typeof cloudinary.uploader.destroy>[1];

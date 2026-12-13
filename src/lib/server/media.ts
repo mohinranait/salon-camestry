@@ -34,7 +34,7 @@ export function kindFromMime(mime: string): MediaKind {
   return 'document';
 }
 
-function slugifyFilename(name: string) {
+export function slugifyFilename(name: string) {
   const dot = name.lastIndexOf('.');
   const base = (dot > 0 ? name.slice(0, dot) : name)
     .toLowerCase()
@@ -92,6 +92,39 @@ export async function createMedia(input: {
   const title = input.title?.trim() || titleFromFilename(input.originalName);
   return db.orm.media.create({
     ...stored,
+    filename,
+    originalName: input.originalName,
+    mimeType: input.mimeType,
+    kind: kindFromMime(input.mimeType),
+    title,
+    defaultAlt: input.defaultAlt?.trim() || title,
+    tags: input.tags ?? [],
+  });
+}
+
+export async function registerDirectMedia(input: {
+  publicId: string;
+  resourceType: string;
+  url: string;
+  size: number;
+  width: number | null;
+  height: number | null;
+  originalName: string;
+  mimeType: string;
+  title?: string;
+  defaultAlt?: string;
+  tags?: string[];
+}) {
+  const filename = slugifyFilename(input.originalName);
+  const title = input.title?.trim() || titleFromFilename(input.originalName);
+  return db.orm.media.create({
+    publicId: input.publicId,
+    resourceType: input.resourceType,
+    url: input.url,
+    size: input.size,
+    width: input.width,
+    height: input.height,
+    blurDataUrl: null,
     filename,
     originalName: input.originalName,
     mimeType: input.mimeType,
