@@ -98,7 +98,7 @@ export function suiteFields({
     { type: 'richtext', name: 'description', label: 'Description', rows: 4 },
     { type: 'stringList', name: 'features', label: 'Included furnishings & features', help: 'One per line' },
     { type: 'image', name: 'image', label: 'Main image', accept: 'image' },
-    { type: 'gallery', name: 'gallery', label: 'More photos', accept: 'image' },
+    { type: 'gallery', name: 'gallery', label: 'More photos', accept: 'image', help: 'Extra angles or variants shown in the photo slider when visitors click this suite image.' },
     { type: 'boolean', name: 'published', label: 'Show on website' },
   ];
 }

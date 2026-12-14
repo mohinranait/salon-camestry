@@ -228,6 +228,7 @@ export const SECTIONS: SectionDefinition[] = [
       eyebrow,
       heading,
       intro,
+      { type: 'image', name: 'image', label: 'Property exterior photo (optional)', accept: 'image' },
       { type: 'text', name: 'mapQuery', label: 'Map search', help: 'Address or place Google Maps should pin' },
       { type: 'list', name: 'parking', label: 'Parking details', itemLabel: 'Detail', titleField: 'title', fields: [
         { type: 'icon', name: 'icon', label: 'Icon' },

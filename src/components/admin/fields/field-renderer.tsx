@@ -20,7 +20,7 @@ type Values = Record<string, unknown>;
 /** Renders a form for a list of field definitions. */
 export function FieldsForm({ fields, value, onChange }: { fields: Field[]; value: Values; onChange: (value: Values) => void }) {
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-5">
       {fields.map((field) => (
         <FieldRow
           key={field.name}
@@ -38,8 +38,8 @@ function FieldRow({ field, value, siblings, onChange }: { field: Field; value: u
   const id = `f-${field.name}-${field.label}`.replace(/\W+/g, '-');
   if (field.type === 'boolean') {
     return (
-      <div className="flex items-start justify-between gap-4 rounded-lg border bg-background p-3">
-        <div className="space-y-0.5">
+      <div className="flex min-w-0 items-start justify-between gap-4 rounded-lg border bg-background p-3">
+        <div className="min-w-0 space-y-0.5">
           <Label htmlFor={id}>{field.label}</Label>
           {field.help && <p className="text-xs text-muted-foreground">{field.help}</p>}
         </div>
@@ -48,7 +48,7 @@ function FieldRow({ field, value, siblings, onChange }: { field: Field; value: u
     );
   }
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <Label htmlFor={id}>{field.label}</Label>
       <FieldInput id={id} field={field} value={value} siblings={siblings} onChange={onChange} />
       {field.help && <p className="text-xs text-muted-foreground">{field.help}</p>}

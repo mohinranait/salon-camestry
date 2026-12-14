@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { arr, ButtonLink, media, sectionCta, SectionIntro, SectionShell, SiteMedia, str } from '../primitives';
 import { FaqClient } from './faq-client';
 import { FloorPlanClient, type Hotspot } from './floor-plan-client';
+import { SuiteCardMedia } from './suite-card-media';
 import type { SectionProps } from './types';
 
 export async function SuiteTypesSection({ section, settings }: SectionProps) {
@@ -22,15 +23,17 @@ export async function SuiteTypesSection({ section, settings }: SectionProps) {
     <SectionShell theme={section.theme} anchor={section.anchor}>
       <SectionIntro eyebrow={str(d.eyebrow)} heading={str(d.heading)} intro={<RichText text={d.intro} />} />
       <div className={cn('grid gap-6', threeTier ? 'lg:grid-cols-3' : 'md:grid-cols-2')}>
-        {suites.map((s) => (
+        {suites.map((s) => {
+          const photos = [s.image, ...(s.gallery ?? [])].filter((g): g is ResolvedMediaRef => Boolean(g?.media));
+          return (
           <article key={s.id} className="reveal group flex flex-col overflow-hidden border border-current/10 bg-current/[0.02]">
-            <div className="relative aspect-[16/10] overflow-hidden bg-sc-black">
-              {s.image && <SiteMedia value={s.image} sizes={threeTier ? '(min-width: 1024px) 33vw, 100vw' : '(min-width: 768px) 50vw, 100vw'} className="transition-transform duration-1000 group-hover:scale-105" />}
-              <div className="absolute top-4 left-4 flex gap-2">
-                <span className="rounded-full bg-sc-black/80 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sc-gold uppercase backdrop-blur">{shortTag(s.size)}</span>
-                <span className="rounded-full bg-sc-black/80 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sc-ivory uppercase backdrop-blur">{shortTag(s.wetDry)}</span>
-              </div>
-            </div>
+            <SuiteCardMedia
+              name={s.name}
+              sizeLabel={shortTag(s.size)}
+              typeLabel={shortTag(s.wetDry)}
+              photos={photos}
+              sizes={threeTier ? '(min-width: 1024px) 33vw, 100vw' : '(min-width: 768px) 50vw, 100vw'}
+            />
             <div className="flex flex-1 flex-col gap-4 p-7">
               <div className="flex items-start justify-between gap-4">
                 <h3 className="font-display text-3xl">{s.name}</h3>
@@ -57,7 +60,8 @@ export async function SuiteTypesSection({ section, settings }: SectionProps) {
               </div>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
       {included.length > 0 && (
         <div className="reveal mt-12 grid gap-8 border border-sc-gold/40 p-7 md:grid-cols-[14rem_1fr] md:p-10">
@@ -163,6 +167,7 @@ function InstaOverlay({ caption }: { caption?: string }) {
 export function LocationSection({ section, settings }: SectionProps) {
   const d = section.data;
   const g = settings.general;
+  const photo = media(d.image);
   const query = str(d.mapQuery) || `${g.street}, ${g.city}, ${g.state} ${g.zip}`;
   const parking = arr<{ icon: string; title: string; description: string }>(d.parking);
   const nearby = arr<{ name: string; detail: string }>(d.nearby);
@@ -198,14 +203,28 @@ export function LocationSection({ section, settings }: SectionProps) {
             </ul>
           )}
         </div>
-        <div className="reveal relative min-h-[420px] min-w-0 overflow-hidden border border-current/10 lg:min-h-full">
-          <iframe
-            title={`Map of ${g.siteName}`}
-            src={`https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`}
-            className={cn('absolute inset-0 size-full border-0', section.theme === 'dark' && 'contrast-[1.05] grayscale invert-[0.9]')}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+        <div className="reveal flex min-w-0 flex-col gap-4">
+          {photo?.media && (
+            <figure className="overflow-hidden border border-current/15">
+              <div className="relative aspect-[3/2] bg-sc-black">
+                <SiteMedia value={photo} sizes="(min-width: 1024px) 50vw, 100vw" />
+              </div>
+              {photo.alt && (
+                <figcaption className="border-t border-current/10 bg-current/[0.04] px-4 py-2.5 text-[11px] font-semibold tracking-[0.18em] uppercase opacity-80">
+                  {photo.alt}
+                </figcaption>
+              )}
+            </figure>
+          )}
+          <div className={cn('relative min-w-0 flex-1 overflow-hidden border border-current/10', photo?.media ? 'min-h-[300px]' : 'min-h-[420px] lg:min-h-full')}>
+            <iframe
+              title={`Map of ${g.siteName}`}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`}
+              className={cn('absolute inset-0 size-full border-0', section.theme === 'dark' && 'contrast-[1.05] grayscale invert-[0.9]')}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
         </div>
       </div>
     </SectionShell>

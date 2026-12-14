@@ -131,7 +131,7 @@ export function CollectionManager({
       )}
 
       <Sheet open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+        <SheetContent className="w-full overflow-x-hidden overflow-y-auto sm:max-w-xl">
           <SheetHeader>
             <SheetTitle>{editing?.id ? `Edit ${singular}` : `New ${singular}`}</SheetTitle>
           </SheetHeader>

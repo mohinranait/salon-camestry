@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { cloudinaryVideoPoster } from '@/lib/cloudinary-url';
 import type { ResolvedMediaRef } from '@/lib/types';
@@ -27,7 +28,7 @@ export function Lightbox({ items, index, onClose, onIndex }: { items: (ResolvedM
     };
   }, [onClose, prev, next]);
   if (!item?.media) return null;
-  return (
+  const dialog = (
     <div role="dialog" aria-modal="true" aria-label="Media viewer" className="fixed inset-0 z-[60] flex flex-col bg-black/95 text-white">
       <div className="flex items-center justify-between p-4">
         <span className="text-xs tracking-[0.25em] uppercase opacity-70">
@@ -58,6 +59,7 @@ export function Lightbox({ items, index, onClose, onIndex }: { items: (ResolvedM
       </div>
     </div>
   );
+  return typeof document === 'undefined' ? dialog : createPortal(dialog, document.body);
 }
 
 export function BuildGalleryClient({ groups }: { groups: Group[] }) {

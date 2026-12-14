@@ -19,11 +19,11 @@ export function MediaField({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-lg border bg-background p-3">
+    <div className="min-w-0 overflow-hidden rounded-lg border bg-background p-3">
       {value ? (
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <button type="button" onClick={() => setOpen(true)} className="shrink-0 overflow-hidden rounded-md border">
-            <MediaThumb media={value.media} alt={value.alt} className="h-28 w-full object-cover sm:w-40" />
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start">
+          <button type="button" onClick={() => setOpen(true)} className="block w-full shrink-0 overflow-hidden rounded-md border sm:w-36">
+            <MediaThumb media={value.media} alt={value.alt} className="h-28 w-full object-cover" />
           </button>
           <div className="min-w-0 flex-1 space-y-2">
             <p className="truncate text-xs text-muted-foreground">{value.media?.title ?? 'File not found in the library'}</p>
@@ -35,7 +35,7 @@ export function MediaField({
                 placeholder="Describe the image for screen readers and search engines"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
                 <RefreshCw /> Change
               </Button>

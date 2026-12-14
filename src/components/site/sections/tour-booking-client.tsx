@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Loader2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Loader2 } from 'lucide-react';
 import { addDays, formatDate, formatTime, weekday } from '@/lib/booking';
 import { cn } from '@/lib/utils';
 import { SelectField, TextAreaField, TextField } from '../form-fields';
@@ -27,17 +27,44 @@ export function TourBookingClient({
   const [time, setTime] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
+  const daysScroller = useRef<HTMLDivElement>(null);
+
+  const chooseDate = useCallback((d: string) => {
+    setDate(d);
+    setSlots(null);
+    setTime('');
+    setError('');
+    fetch(`/api/bookings/availability?date=${d}`)
+      .then((r) => r.json())
+      .then((res) => setSlots(res.slots ?? []))
+      .catch(() => setSlots([]));
+  }, []);
 
   useEffect(() => {
     fetch('/api/bookings/availability')
       .then((r) => r.json())
       .then((d) => {
-        setWindow(d.window);
-        setClosed(d.closedWeekdays ?? []);
-        setBlackout(d.blackoutDates ?? []);
+        const w = (d.window ?? null) as Window | null;
+        const closedDays = (d.closedWeekdays ?? []) as number[];
+        const blackoutDays = (d.blackoutDates ?? []) as string[];
+        const first = (d.firstAvailable ?? null) as { date: string; slots: string[] } | null;
+        setWindow(w);
+        setClosed(closedDays);
+        setBlackout(blackoutDays);
+        if (first) {
+          setDate(first.date);
+          setSlots(first.slots);
+        } else if (w) {
+          for (let day = w.min; day <= w.max; day = addDays(day, 1)) {
+            if (!closedDays.includes(weekday(day)) && !blackoutDays.includes(day)) {
+              chooseDate(day);
+              break;
+            }
+          }
+        }
       })
       .catch(() => setError('Could not load availability. Please refresh.'));
-  }, []);
+  }, [chooseDate]);
 
   const days = useMemo(() => {
     if (!window) return [];
@@ -48,20 +75,18 @@ export function TourBookingClient({
     return list;
   }, [window, closed, blackout]);
 
-  function chooseDate(d: string) {
-    setDate(d);
-    setSlots(null);
-    setTime('');
-    fetch(`/api/bookings/availability?date=${d}`)
-      .then((r) => r.json())
-      .then((res) => setSlots(res.slots ?? []))
-      .catch(() => setSlots([]));
+  function scrollDays(dir: -1 | 1) {
+    daysScroller.current?.scrollBy({ left: dir * 260, behavior: 'smooth' });
   }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!date || !time) {
-      setError('Choose a date and time first.');
+    if (!date) {
+      setError('Please choose a tour day in Step 1.');
+      return;
+    }
+    if (!time) {
+      setError('Please choose an available time slot in Step 2.');
       return;
     }
     setError('');
@@ -94,16 +119,63 @@ export function TourBookingClient({
     );
   }
 
+  const shortDay = date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
+
   return (
     <form onSubmit={submit} className="space-y-8">
+      {/* Live step overview bar so visitors always see the full booking flow */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-current/10 pb-4 text-xs">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className={cn('inline-flex items-center gap-1.5 font-medium', date ? 'text-sc-gold' : 'opacity-70')}>
+            <CalendarDays className="size-3.5" />
+            {shortDay || '1. Pick a day'}
+          </span>
+          <span className="opacity-25">/</span>
+          <span className={cn('inline-flex items-center gap-1.5 font-medium', time ? 'text-sc-gold' : 'opacity-70')}>
+            <Clock className="size-3.5" />
+            {time ? formatTime(time) : '2. Pick a time'}
+          </span>
+        </div>
+        <span className="text-[10px] font-semibold tracking-[0.2em] uppercase opacity-55">
+          {durationMinutes} min walkthrough
+        </span>
+      </div>
+
+      {/* Step 1: Day picker */}
       <div>
-        <p className="mb-3 text-[10px] font-semibold tracking-[0.25em] uppercase opacity-60">1 · Choose a day</p>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-sc-gold">1 · Choose a day</p>
+          {days.length > 4 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => scrollDays(-1)}
+                aria-label="Earlier days"
+                className="flex size-7 items-center justify-center rounded-full border border-current/20 transition-colors hover:border-sc-gold hover:text-sc-gold"
+              >
+                <ChevronLeft className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollDays(1)}
+                aria-label="Later days"
+                className="flex size-7 items-center justify-center rounded-full border border-current/20 transition-colors hover:border-sc-gold hover:text-sc-gold"
+              >
+                <ChevronRight className="size-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
         {!window ? (
-          <Loader2 className="size-5 animate-spin opacity-60" />
+          <div className="flex gap-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-[78px] w-16 shrink-0 animate-pulse rounded-2xl border border-current/10 bg-current/5" />
+            ))}
+          </div>
         ) : days.length === 0 ? (
           <p className="text-sm opacity-70">No tour days are open right now. Please check back soon.</p>
         ) : (
-          <div className="-mx-1 flex max-w-full gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
+          <div ref={daysScroller} className="-mx-1 flex max-w-full gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
             {days.map((d) => {
               const dt = new Date(`${d}T12:00:00Z`);
               return (
@@ -117,9 +189,9 @@ export function TourBookingClient({
                     date === d ? 'border-sc-gold bg-sc-gold text-sc-black' : 'border-current/20 hover:border-sc-gold',
                   )}
                 >
-                  <span className="text-[10px] font-semibold tracking-[0.2em] uppercase opacity-70">{dt.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })}</span>
+                  <span className="text-[10px] font-semibold tracking-[0.2em] uppercase opacity-75">{dt.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })}</span>
                   <span className="font-display text-2xl">{dt.getUTCDate()}</span>
-                  <span className="text-[10px] uppercase opacity-70">{dt.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}</span>
+                  <span className="text-[10px] uppercase opacity-75">{dt.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}</span>
                 </button>
               );
             })}
@@ -127,58 +199,84 @@ export function TourBookingClient({
         )}
       </div>
 
-      {date && (
-        <div>
-          <p className="mb-3 text-[10px] font-semibold tracking-[0.25em] uppercase opacity-60">2 · Choose a time · {durationMinutes} min tour</p>
-          {slots === null ? (
-            <Loader2 className="size-5 animate-spin opacity-60" />
-          ) : slots.length === 0 ? (
-            <p className="text-sm opacity-70">This day is fully booked. Try another day.</p>
-          ) : (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-              {slots.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTime(t)}
-                  aria-pressed={time === t}
-                  className={cn('rounded-full border py-2.5 text-sm transition-colors', time === t ? 'border-sc-gold bg-sc-gold text-sc-black' : 'border-current/20 hover:border-sc-gold')}
-                >
-                  {formatTime(t)}
-                </button>
-              ))}
-            </div>
+      {/* Step 2: Time picker (always visible) */}
+      <div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-sc-gold">
+            2 · Choose a time {shortDay && <span className="text-current/60">· {shortDay}</span>}
+          </p>
+          {time && (
+            <span className="text-[11px] font-medium text-sc-gold">Selected: {formatTime(time)}</span>
           )}
         </div>
-      )}
-
-      {time && (
-        <div className="space-y-7">
-          <p className="text-[10px] font-semibold tracking-[0.25em] uppercase opacity-60">3 · Your details</p>
-          <div className="grid gap-7 sm:grid-cols-2">
-            <TextField label="Full name" name="name" autoComplete="name" required className="sm:col-span-2" />
-            <TextField label="Email" name="email" type="email" autoComplete="email" required />
-            <TextField label="Phone" name="phone" type="tel" autoComplete="tel" required />
+        {!date ? (
+          <p className="rounded-xl border border-dashed border-current/20 px-4 py-3 text-sm opacity-65">
+            Select a day above to see open {durationMinutes}-minute tour times.
+          </p>
+        ) : slots === null ? (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-10 animate-pulse rounded-full border border-current/10 bg-current/5" />
+            ))}
           </div>
-          <SelectField label="Specialty" name="specialty" options={specialties} />
-          <TextAreaField label="Anything we should prepare? (optional)" name="notes" rows={3} />
-          <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+        ) : slots.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-current/20 px-4 py-3 text-sm opacity-75">
+            This day is fully booked. Choose another day above.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {slots.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => {
+                  setTime(t);
+                  setError('');
+                }}
+                aria-pressed={time === t}
+                className={cn(
+                  'rounded-full border py-2.5 text-sm font-medium transition-colors',
+                  time === t ? 'border-sc-gold bg-sc-gold text-sc-black' : 'border-current/20 hover:border-sc-gold',
+                )}
+              >
+                {formatTime(t)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Step 3: Contact details (always visible so the form feels complete on first load) */}
+      <div className="space-y-7 border-t border-current/10 pt-7">
+        <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-sc-gold">3 · Your details</p>
+        <div className="grid gap-7 sm:grid-cols-2">
+          <TextField label="Full name" name="name" autoComplete="name" required className="sm:col-span-2" />
+          <TextField label="Email" name="email" type="email" autoComplete="email" required />
+          <TextField label="Phone" name="phone" type="tel" autoComplete="tel" required />
         </div>
-      )}
+        <SelectField label="Specialty / license type" name="specialty" options={specialties} />
+        <TextAreaField label="Anything we should prepare? (optional)" name="notes" rows={3} />
+        <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+      </div>
 
       {error && <p className="border-l-2 border-red-400 pl-3 text-sm text-red-400" role="alert">{error}</p>}
 
-      {time && (
-        <button
-          type="submit"
-          disabled={state === 'sending'}
-          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-sc-gold px-8 text-[13px] font-semibold tracking-[0.16em] text-sc-black uppercase transition-colors hover:bg-sc-gold-light disabled:opacity-70 sm:w-auto"
-        >
-          {state === 'sending' && <Loader2 className="size-4 animate-spin" />}
-          Request {formatTime(time)} on {new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
-          {state !== 'sending' && <ArrowUpRight className="size-4" />}
-        </button>
-      )}
+      <button
+        type="submit"
+        disabled={state === 'sending'}
+        className={cn(
+          'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-8 text-[13px] font-semibold tracking-[0.16em] uppercase transition-colors disabled:opacity-70 sm:w-auto',
+          date && time
+            ? 'bg-sc-gold text-sc-black hover:bg-sc-gold-light'
+            : 'border border-sc-gold/50 bg-sc-gold/15 text-current hover:border-sc-gold hover:bg-sc-gold/25',
+        )}
+      >
+        {state === 'sending' && <Loader2 className="size-4 animate-spin" />}
+        {date && time
+          ? `Request ${formatTime(time)} on ${new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`
+          : 'Choose a time above & request tour'}
+        {state !== 'sending' && <ArrowUpRight className="size-4" />}
+      </button>
     </form>
   );
 }
