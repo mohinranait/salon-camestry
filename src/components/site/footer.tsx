@@ -3,7 +3,7 @@ import { Mail, MapPin, Phone } from 'lucide-react';
 import { Facebook, Instagram, Youtube } from '@/components/brand-icons';
 import { isPhaseVisible, primaryCta, type SiteSettings } from '@/lib/settings';
 import { ButtonLink } from './primitives';
-import { Wordmark } from './chrome';
+import { Logo } from './chrome';
 
 export function SiteFooter({ settings }: { settings: SiteSettings }) {
   const g = settings.general;
@@ -21,7 +21,9 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
       <div className="gold-rule" />
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr] md:py-20">
         <div className="space-y-6">
-          <Wordmark name={g.siteName} />
+          <Link href="/" aria-label={`${g.siteName} home`} className="inline-block">
+            <Logo name={g.siteName} logo={g.logo} logoLight={g.logoLight} solid={false} />
+          </Link>
           {g.tagline && <p className="text-xs font-semibold tracking-[0.16em] text-sc-gold uppercase">{g.tagline}</p>}
           <p className="max-w-sm text-sm leading-relaxed text-sc-ivory/60">{g.footerText}</p>
           <ButtonLink link={primaryCta(settings)} />

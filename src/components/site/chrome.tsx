@@ -22,7 +22,7 @@ export function Wordmark({ name, light = true }: { name: string; light?: boolean
   );
 }
 
-function Logo({ name, logo, logoLight, solid }: { name: string; logo: ResolvedMediaRef | null; logoLight: ResolvedMediaRef | null; solid: boolean }) {
+export function Logo({ name, logo, logoLight, solid }: { name: string; logo: ResolvedMediaRef | null; logoLight: ResolvedMediaRef | null; solid: boolean }) {
   const img = solid ? logo ?? logoLight : logoLight ?? logo;
   if (img?.media) {
     // eslint-disable-next-line @next/next/no-img-element

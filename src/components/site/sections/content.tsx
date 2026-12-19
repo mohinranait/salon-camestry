@@ -35,10 +35,10 @@ export async function SuiteTypesSection({ section, settings }: SectionProps) {
               sizes={threeTier ? '(min-width: 1024px) 33vw, 100vw' : '(min-width: 768px) 50vw, 100vw'}
             />
             <div className="flex flex-1 flex-col gap-4 p-7">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center justify-between gap-4">
                 <h3 className="font-display text-3xl">{s.name}</h3>
                 <p className="shrink-0 text-right">
-                  <span className="font-display text-3xl text-sc-gold">{s.count}</span>
+                  {/* <span className="font-display text-3xl text-sc-gold">{s.count}</span> */}
                   <span className="block text-[10px] tracking-[0.2em] uppercase opacity-60">suites</span>
                 </p>
               </div>
@@ -54,8 +54,8 @@ export async function SuiteTypesSection({ section, settings }: SectionProps) {
                 </ul>
               )}
               <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-current/10 pt-4 text-xs tracking-[0.15em] uppercase">
-                <span className="opacity-60">{s.sqft}</span>
-                <span className="text-sc-gold">{s.available > 0 ? `${s.available} available` : 'Waitlist only'}</span>
+                {/* <span className="opacity-60">{s.sqft}</span>
+                <span className="text-sc-gold">{s.available > 0 ? `${s.available} available` : 'Waitlist only'}</span> */}
                 {s.priceLabel && <span className="w-full opacity-60 normal-case tracking-normal">{s.priceLabel}</span>}
               </div>
             </div>
@@ -66,7 +66,7 @@ export async function SuiteTypesSection({ section, settings }: SectionProps) {
       {included.length > 0 && (
         <div className="reveal mt-12 grid gap-8 border border-sc-gold/40 p-7 md:grid-cols-[14rem_1fr] md:p-10">
           <div>
-            <p className="font-display text-6xl text-sc-gold">{total}</p>
+            {/* <p className="font-display text-6xl text-sc-gold">{total}</p> */}
             <p className="text-[11px] font-semibold tracking-[0.25em] uppercase opacity-70">Turnkey suites, all including</p>
           </div>
           <ul className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">

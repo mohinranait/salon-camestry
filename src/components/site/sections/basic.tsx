@@ -104,7 +104,7 @@ export function StatsSection({ section }: SectionProps) {
   );
 }
 
-type Element = { symbol: string; icon: string; title: string; description: string };
+type Element = { icon: string; title: string; description: string };
 
 export function FormulaSection({ section }: SectionProps) {
   const d = section.data;
@@ -124,13 +124,19 @@ export function FormulaSection({ section }: SectionProps) {
         </div>
         <div className={cn('grid gap-px overflow-hidden rounded-xs sm:grid-cols-2', dark ? 'bg-sc-gold/25' : 'bg-sc-charcoal/10', !image && 'lg:grid-cols-3')}>
           {items.map((el, i) => (
-            <article key={i} className={cn('reveal group relative flex min-h-64 flex-col p-7 transition-colors duration-500', dark ? 'bg-sc-black hover:bg-[#151515]' : 'bg-white hover:bg-sc-ivory')}>
-              <div className="flex items-start justify-between">
-                <span className="text-xs font-semibold text-sc-gold tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                <DynamicIcon name={el.icon} className="size-5 text-sc-gold opacity-80" />
+            <article
+              key={i}
+              className={cn(
+                'reveal group relative flex min-h-48 flex-col p-7 transition-colors duration-500',
+                dark ? 'bg-sc-black hover:bg-[#151515]' : 'bg-white hover:bg-sc-ivory',
+              )}
+            >
+              <div className="flex items-start">
+                <span className="flex size-11 items-center justify-center rounded-full border border-sc-gold/30 bg-sc-gold/[0.08] text-sc-gold transition-colors duration-500 group-hover:bg-sc-gold group-hover:text-sc-black">
+                  <DynamicIcon name={el.icon} className="size-5" />
+                </span>
               </div>
-              <p className="mt-6 font-display text-6xl leading-none font-medium transition-colors duration-500 group-hover:text-sc-gold">{el.symbol}</p>
-              <h3 className="mt-auto pt-6 text-sm font-semibold tracking-[0.12em] uppercase">{el.title}</h3>
+              <h3 className="mt-auto pt-7 text-sm font-semibold tracking-[0.12em] uppercase">{el.title}</h3>
               <p className="mt-2 text-sm leading-relaxed opacity-65">{el.description}</p>
             </article>
           ))}

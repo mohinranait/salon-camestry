@@ -70,13 +70,12 @@ export const SECTIONS: SectionDefinition[] = [
   {
     type: 'formula',
     label: 'The Formula (amenities)',
-    description: 'Periodic-table style grid of facility perks.',
+    description: 'Clean grid of facility amenities.',
     fields: [
       eyebrow,
       heading,
       intro,
-      { type: 'list', name: 'items', label: 'Elements', itemLabel: 'Element', titleField: 'title', fields: [
-        { type: 'text', name: 'symbol', label: 'Element symbol', placeholder: 'Ak', help: 'Two letters shown like a periodic table tile' },
+      { type: 'list', name: 'items', label: 'Amenities', itemLabel: 'Amenity', titleField: 'title', fields: [
         { type: 'icon', name: 'icon', label: 'Icon' },
         { type: 'text', name: 'title', label: 'Title' },
         { type: 'textarea', name: 'description', label: 'Description', rows: 2 },
