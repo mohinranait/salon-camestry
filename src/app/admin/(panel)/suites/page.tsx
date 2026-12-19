@@ -9,8 +9,6 @@ export default async function SuitesPage() {
   const fields = suiteFields({
     suiteSizes: settings.forms.suiteSizes,
     suiteTypes: settings.forms.suiteTypes,
-    existingSizes: suites.map((s) => s.size),
-    existingTypes: suites.map((s) => s.wetDry),
   });
   return (
     <>

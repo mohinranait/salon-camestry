@@ -30,7 +30,6 @@ const EXCLUDE_IN_ADMIN = /^not\s+sure/i;
 
 function buildDynamicOptions(
   configured: string[],
-  existingValues: string[] = [],
   aliases: Record<string, string> = {},
 ): { value: string; label: string }[] {
   const seen = new Set<string>();
@@ -44,17 +43,6 @@ function buildDynamicOptions(
       seen.add(value);
       options.push({ value, label });
     }
-  }
-
-  for (const raw of existingValues) {
-    const value = raw.trim();
-    if (!value || seen.has(value)) continue;
-    seen.add(value);
-    const label =
-      value === 'wet-dry'
-        ? 'Dry & Wet'
-        : value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-    options.push({ value, label });
   }
 
   return options;
@@ -76,16 +64,12 @@ const SUITE_TYPE_ALIASES: Record<string, string> = {
 export function suiteFields({
   suiteSizes,
   suiteTypes,
-  existingSizes = [],
-  existingTypes = [],
 }: {
   suiteSizes: string[];
   suiteTypes: string[];
-  existingSizes?: string[];
-  existingTypes?: string[];
 }): Field[] {
-  const sizeOptions = buildDynamicOptions(suiteSizes, existingSizes, SIZE_ALIASES);
-  const typeOptions = buildDynamicOptions(suiteTypes, existingTypes, SUITE_TYPE_ALIASES);
+  const sizeOptions = buildDynamicOptions(suiteSizes, SIZE_ALIASES);
+  const typeOptions = buildDynamicOptions(suiteTypes, SUITE_TYPE_ALIASES);
   return [
     { type: 'text', name: 'name', label: 'Suite type name', placeholder: 'Single Wet Suite' },
     { type: 'select', name: 'size', label: 'Size', options: sizeOptions },
@@ -103,12 +87,12 @@ export function suiteFields({
   ];
 }
 
-export function memberFields(specialties: string[], existingSpecialties: string[] = []): Field[] {
+export function memberFields(specialties: string[]): Field[] {
   return [
     { type: 'text', name: 'name', label: 'Pro name' },
     { type: 'text', name: 'businessName', label: 'Business name' },
     { type: 'text', name: 'suiteNumber', label: 'Suite number', placeholder: '07' },
-    { type: 'select', name: 'specialty', label: 'Specialty category', options: buildDynamicOptions(specialties, existingSpecialties) },
+    { type: 'select', name: 'specialty', label: 'Specialty category', options: buildDynamicOptions(specialties) },
     { type: 'stringList', name: 'services', label: 'Services offered', help: 'One service per line, e.g. Silk Press, Color & Balayage' },
     { type: 'text', name: 'phone', label: 'Phone number', placeholder: '(404) 555-0100' },
     { type: 'text', name: 'email', label: 'Contact email', placeholder: 'pro@example.com' },

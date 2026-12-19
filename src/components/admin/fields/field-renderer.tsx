@@ -84,11 +84,13 @@ function FieldInput({ id, field, value, siblings, onChange }: { id: string; fiel
           className="max-w-40"
         />
       );
-    case 'select':
+    case 'select': {
+      const current = String(value ?? field.options[0]?.value ?? '');
+      const hasOption = field.options.some((o) => o.value === current);
       return (
-        <Select items={field.options} value={String(value ?? field.options[0]?.value ?? '')} onValueChange={(v) => onChange(v)}>
-          <SelectTrigger id={id} className="w-full max-w-sm">
-            <SelectValue />
+        <Select items={field.options} value={hasOption ? current : ''} onValueChange={(v) => onChange(v)}>
+          <SelectTrigger id={id} className="w-full max-w-full sm:max-w-sm">
+            <SelectValue placeholder={current ? `Previously: ${current} (choose active option)` : 'Choose…'} />
           </SelectTrigger>
           <SelectContent>
             {field.options.map((o) => (
@@ -99,6 +101,7 @@ function FieldInput({ id, field, value, siblings, onChange }: { id: string; fiel
           </SelectContent>
         </Select>
       );
+    }
     case 'icon':
       return <IconPicker value={String(value ?? '')} onChange={onChange} />;
     case 'color':
