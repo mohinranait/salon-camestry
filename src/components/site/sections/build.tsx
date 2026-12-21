@@ -45,8 +45,9 @@ export async function BuildTeaserSection({ section, settings }: SectionProps) {
           {latest && (
             <div className="reveal space-y-3 border-l-2 border-sc-gold pl-5">
               <div className="flex flex-wrap items-center gap-3">
-                <StatusBadge status={latest.status} />
-                <span className="text-xs tracking-[0.2em] uppercase opacity-60">{latest.dateLabel}</span>
+                <span className="inline-flex items-center rounded-full bg-sc-gold px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sc-black uppercase">
+                  {latest.dateLabel || `Phase ${latest.order}`}
+                </span>
               </div>
               <p className="font-display text-2xl">{latest.title}</p>
               <RichText text={latest.caption} className="text-sm leading-relaxed opacity-70" />
