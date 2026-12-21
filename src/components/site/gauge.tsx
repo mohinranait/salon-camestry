@@ -1,7 +1,7 @@
 import type { MilestoneDoc } from '@/lib/types';
 
 /** A semicircular "evolution gauge" showing how far the build has come. */
-export function EvolutionGauge({ progress, milestones, label }: { progress: number; milestones: MilestoneDoc[]; label?: string }) {
+export function EvolutionGauge({ progress, milestones, label, nowText }: { progress: number; milestones: MilestoneDoc[]; label?: string; nowText?: string }) {
   const r = 120;
   const cx = 150;
   const cy = 150;
@@ -9,6 +9,7 @@ export function EvolutionGauge({ progress, milestones, label }: { progress: numb
   const offset = circumference * (1 - progress / 100);
   const ticks = milestones.length;
   const current = milestones.find((m) => m.status === 'in-progress') ?? milestones.find((m) => m.status === 'upcoming');
+  const nowDisplay = nowText?.trim() || current?.title;
 
   return (
     <figure className="relative mx-auto w-full max-w-md" aria-label={`Build-out progress ${progress}%`}>
@@ -47,9 +48,9 @@ export function EvolutionGauge({ progress, milestones, label }: { progress: numb
           {(label ?? 'TO GRAND OPENING').toUpperCase()}
         </text>
       </svg>
-      {current && (
+      {nowDisplay && (
         <figcaption className="mt-4 text-center text-xs font-semibold tracking-[0.25em] uppercase opacity-70">
-          Now: <span className="text-sc-gold">{current.title}</span>
+          Now: <span className="text-sc-gold">{nowDisplay}</span>
         </figcaption>
       )}
     </figure>

@@ -57,7 +57,7 @@ export async function BuildTeaserSection({ section, settings }: SectionProps) {
           </div>
         </div>
         <div className="reveal space-y-8">
-          <EvolutionGauge progress={progress} milestones={milestones} label={`To ${settings.phase.openingLabel} opening`} />
+          <EvolutionGauge progress={progress} milestones={milestones} label={`To ${settings.phase.openingLabel} opening`} nowText={str(d.nowText) || undefined} />
           {image ? (
             isPortrait ? (
               <div className="flex flex-col items-center gap-6 rounded-xs border border-sc-gold/25 bg-white/[0.03] p-4 sm:flex-row sm:items-stretch sm:p-5">
@@ -113,7 +113,7 @@ export async function MilestonesSection({ section, settings }: SectionProps) {
       <div className="grid gap-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionIntro eyebrow={str(d.eyebrow)} heading={str(d.heading)} intro={<RichText text={d.intro} />} className="mb-10" />
-          {d.showGauge !== false && <EvolutionGauge progress={progress} milestones={milestones} label={`To ${settings.phase.openingLabel} opening`} />}
+          {d.showGauge !== false && <EvolutionGauge progress={progress} milestones={milestones} label={`To ${settings.phase.openingLabel} opening`} nowText={str(d.nowText) || undefined} />}
         </div>
         <ol className="relative">
           <span className="absolute top-2 bottom-2 left-[15px] w-px bg-gradient-to-b from-sc-gold via-sc-gold/40 to-transparent" aria-hidden />

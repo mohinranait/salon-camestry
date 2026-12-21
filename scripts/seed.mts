@@ -196,8 +196,8 @@ async function main() {
             { icon: 'Droplets', title: 'The Shampoo Lab', description: 'Spa-inspired shared Shampoo & Dryer Lounge equipped with shampoo bowls and hooded dryers.' },
             { icon: 'WashingMachine', title: 'Complimentary Commercial Laundry', description: 'On-site commercial washer and dryer included at no extra charge.' },
             { icon: 'Wifi', title: 'All Utilities & High-Speed Wi-Fi', description: 'One all-inclusive membership covers power, water, climate-controlled facility, and business-grade Wi-Fi with zero surprise add-ons.' },
-            { icon: 'Coffee', title: 'Breakroom, Directory Kiosk & Ample Parking', description: 'Welcoming client lobby with a wall-mounted digital directory, breakroom, and generous parking next to Halidom Eatery and the Halidom Nature Walking Trail.' },
-            { icon: 'Sparkles', title: 'Turnkey & Customizable', description: 'Furnished upon request with chair, mirror, and cabinetry, with full freedom to paint and brand your suite.' },
+            { icon: 'Car', title: 'Breakroom, Directory Kiosk & Ample Parking', description: 'Welcoming client lobby with a wall-mounted digital directory, breakroom, and generous parking next to Halidom Eatery and the Halidom Nature Walking Trail.' },
+            { icon: 'Sparkles', title: 'Turnkey & Customizable', description: 'Furnished upon request with chair, mirror, and cabinetry with full freedom to customize your suite.' },
           ],
           image: null,
         }, { theme: 'ivory' }),
@@ -224,6 +224,7 @@ async function main() {
           eyebrow: 'The Evolution',
           heading: 'Great Chemistry Takes Precision',
           intro: "Watch our second-floor space transform from raw framing into Southeast Atlanta's premier beauty hub ahead of our Spring 2027 grand opening.",
+          nowText: 'From Vision to Blueprints',
           image: null,
           cta: { label: 'Follow the Build-Out', href: '/build-out' },
         }, { theme: 'dark' }),
@@ -268,7 +269,7 @@ async function main() {
           eyebrow: 'Suite configurations',
           heading: 'Find your element.',
           intro: 'Private studios crafted for independent beauty professionals — with access to The Shampoo Lab, complimentary laundry, and all-inclusive amenities.',
-          included: ['Hydraulic styling chair (upon request)', 'Full-length mirror', 'Modern built-in cabinetry', 'High-end lighting', '24/7 individual smart-lock access', 'Full freedom to paint & decorate'],
+          included: ['Hydraulic styling chair (upon request)', 'Full-length mirror', 'Modern cabinetry', 'High-end lighting', '24/7 individual smart-lock access', 'Full freedom to customize & decorate'],
           ...waitlistCta,
         }, { theme: 'ivory' }),
         section('floorPlan', {
@@ -281,10 +282,10 @@ async function main() {
         section('splitContent', {
           eyebrow: 'Pure Independence. Balanced Overhead.',
           heading: 'A neutral canvas for your signature.',
-          body: 'Each studio comes furnished, upon request, with a hydraulic styling chair, full-length mirror, modern cabinetry, high-end lighting, and individual smart-lock access—with full freedom to paint, decorate, and brand your space as your own.',
+          body: 'Each studio comes furnished, upon request, with a hydraulic styling chair, full-length mirror, modern cabinetry, high-end lighting, and individual smart-lock access—with full freedom to customize, decorate, and brand your space as your own.',
           image: suitesImg.singleDry.ref(),
           imagePosition: 'left',
-          bullets: ['Paint and decorate your walls', 'Add retail displays', 'Set your own 24/7 hours', 'No surprise utility add-ons'],
+          bullets: ['Customize and decorate your walls', 'Add retail displays', 'Set your own 24/7 hours', 'No surprise utility add-ons'],
           ...siteCta,
         }, { theme: 'ivory' }),
       ],
@@ -296,7 +297,7 @@ async function main() {
       seoDescription: 'Great chemistry takes precision. Follow every milestone as we build out Shear Chemistry Salon Suites at 1341 Moreland Avenue SE.',
       sections: [
         section('pageHeader', { eyebrow: 'The Evolution', heading: 'The Evolution: Road to Spring 2027', intro: 'Great chemistry takes precision. Follow every milestone as we build out 1341 Moreland Avenue SE from the ground up.', background: build.framing.ref() }, { theme: 'dark' }),
-        section('milestones', { eyebrow: 'The Reaction', heading: 'Road to Spring 2027', intro: 'Great chemistry takes precision. Follow every milestone from raw shell to finished black-and-gold studios.', showGauge: true }, { theme: 'dark' }),
+        section('milestones', { eyebrow: 'The Reaction', heading: 'Road to Spring 2027', intro: 'Great chemistry takes precision. Follow every milestone from raw shell to finished black-and-gold studios.', showGauge: true, nowText: 'From Vision to Blueprints' }, { theme: 'dark' }),
         section('beforeAfter', {
           eyebrow: 'Facility Transformation',
           heading: 'Before & After the Build-Out',
@@ -365,11 +366,11 @@ async function main() {
         section('faq', {
           eyebrow: 'FAQ',
           heading: 'Questions, answered.',
-          intro: "Don't see yours? Email hello@shearchemistry.com and we'll get back to you within a day.",
+          intro: "Don't see yours? Reach out to hello@shearchemistry.com—we'd love to hear from you.",
           items: [
             { category: 'Timeline', question: 'When is Shear Chemistry Salon Suites opening?', answer: 'We are targeting a **Spring 2027** grand opening at 1341 Moreland Avenue SE, Suite 201. Founding Members on our VIP Waitlist will be invited for private walkthroughs prior to opening.' },
             { category: 'Membership', question: 'What is included with my suite membership?', answer: 'All utilities, business-grade high-speed Wi-Fi, 24/7 smart-lock building and suite access, complimentary washer and dryer, and listing on our lobby digital directory kiosk and website directory.' },
-            { category: 'Customization', question: 'Can I customize and decorate my suite?', answer: 'Yes! Every suite includes core turnkey furnishings upon request (styling chair, mirror, and cabinetry), and you are encouraged to paint, add wall decor, and style your studio to reflect your personal brand.' },
+            { category: 'Customization', question: 'Can I customize and decorate my suite?', answer: 'Yes! Every suite includes core turnkey furnishings upon request (styling chair, mirror, and cabinetry), and you are encouraged to customize, add wall decor, and style your studio to reflect your personal brand.' },
             { category: 'Licensing & Insurance', question: 'What licenses and insurance are required?', answer: 'All beauty professionals must hold an active State of Georgia professional license for their specialty (cosmetology, barbering, esthetics, etc.), Active Georgia State Board Salon/Shop license registered to their dedicated space at Shear Chemistry, and carry General & Professional Liability Insurance naming **Shear Chemistry LLC** as an Additional Insured.' },
             { category: 'Leasing', question: 'How do I reserve a specific suite on the floor plan or request leasing details?', answer: 'Join our Founding Member VIP Waitlist on this page. As we hit our construction milestones, waitlist members will receive private leasing details and select their preferred Single Element, Hydro Element, or Compound suite in order of inquiry before leasing opens to the public.' },
           ],
@@ -444,10 +445,10 @@ async function main() {
   for (const [i, m] of milestones.entries()) await db.orm.milestones.create({ ...m, order: i + 1 });
 
   const suites = [
-    { name: 'Single Dry Suite', size: 'single', wetDry: 'dry', count: 8, available: 8, sqft: '≈ 110 sq ft', priceLabel: 'Founding Member pricing shared on tour', summary: 'A private studio for lash, brow, esthetics, nail and cut-focused pros.', description: 'Uses the shared Wash & Dry Lounge for shampoo services.', features: ['Hydraulic styling chair', 'Full-length mirror', 'Built-in cabinetry', 'Dedicated outlets & lighting'], image: suitesImg.singleDry.ref() },
-    { name: 'Single Wet Suite', size: 'single', wetDry: 'wet', count: 6, available: 6, sqft: '≈ 120 sq ft', priceLabel: 'Founding Member pricing shared on tour', summary: 'Everything a stylist or colorist needs, including a private shampoo bowl.', description: 'Ideal for color and full-service hair pros who want every step in one room.', features: ['Private shampoo bowl', 'Hydraulic styling chair', 'Full-length mirror', 'Built-in cabinetry'], image: suitesImg.singleWet.ref() },
-    { name: 'Double Dry Suite', size: 'double', wetDry: 'dry', count: 3, available: 3, sqft: '≈ 200 sq ft', priceLabel: 'Founding Member pricing shared on tour', summary: 'Room for two stations, a treatment bed, or a growing team.', description: 'Perfect for partners, esthetician + lash combos, or a chair plus retail.', features: ['Two styling stations', 'Space for a treatment bed', 'Extra storage', 'Retail display wall'], image: suitesImg.doubleDry.ref() },
-    { name: 'Double Wet Suite', size: 'double', wetDry: 'wet', count: 3, available: 3, sqft: '≈ 220 sq ft', priceLabel: 'Founding Member pricing shared on tour', summary: 'Our largest suite, with a private shampoo bowl and two stations.', description: 'Built for busy colorists and duos who want a full salon experience.', features: ['Private shampoo bowl', 'Two styling stations', 'Extra storage', 'Retail display wall'], image: suitesImg.doubleWet.ref() },
+    { name: 'Single Dry Suite', size: 'single', wetDry: 'dry', count: 8, available: 8, sqft: '≈ 110 sq ft', priceLabel: 'Pricing disclosed during tour', summary: 'A private studio for lash, brow, esthetics, nail and cut-focused pros.', description: 'Uses the shared Wash & Dry Lounge for shampoo services.', features: ['Hydraulic styling chair', 'Full-length mirror', 'Built-in cabinetry', 'Dedicated outlets & lighting'], image: suitesImg.singleDry.ref() },
+    { name: 'Single Wet Suite', size: 'single', wetDry: 'wet', count: 6, available: 6, sqft: '≈ 120 sq ft', priceLabel: 'Pricing disclosed during tour', summary: 'Everything a stylist or colorist needs, including a private shampoo bowl.', description: 'Ideal for color and full-service hair pros who want every step in one room.', features: ['Private shampoo bowl', 'Hydraulic styling chair', 'Full-length mirror', 'Built-in cabinetry'], image: suitesImg.singleWet.ref() },
+    { name: 'Double Dry Suite', size: 'double', wetDry: 'dry', count: 3, available: 3, sqft: '≈ 200 sq ft', priceLabel: 'Pricing disclosed during tour', summary: 'Room for two stations, a treatment bed, or a growing team.', description: 'Perfect for partners, esthetician + lash combos, or a chair plus retail.', features: ['Two styling stations', 'Space for a treatment bed', 'Extra storage', 'Retail display wall'], image: suitesImg.doubleDry.ref() },
+    { name: 'Double Wet Suite', size: 'double', wetDry: 'wet', count: 3, available: 3, sqft: '≈ 220 sq ft', priceLabel: 'Pricing disclosed during tour', summary: 'Our largest suite, with a private shampoo bowl and two stations.', description: 'Built for busy colorists and duos who want a full salon experience.', features: ['Private shampoo bowl', 'Two styling stations', 'Extra storage', 'Retail display wall'], image: suitesImg.doubleWet.ref() },
   ];
   for (const [i, s] of suites.entries()) await db.orm.suites.create({ ...s, gallery: [], published: true, order: i + 1 });
 

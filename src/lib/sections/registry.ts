@@ -108,6 +108,7 @@ export const SECTIONS: SectionDefinition[] = [
       eyebrow,
       heading,
       intro,
+      { type: 'text', name: 'nowText', label: 'Gauge "Now" label', placeholder: 'e.g. From Vision to Blueprints', help: 'Optional override for the text shown under the progress gauge' },
       { type: 'image', name: 'image', label: 'Feature image', accept: 'any' },
       { type: 'link', name: 'cta', label: 'Button' },
     ],
@@ -156,7 +157,13 @@ export const SECTIONS: SectionDefinition[] = [
     type: 'milestones',
     label: 'Milestone tracker',
     description: 'Vertical construction timeline from the Milestones collection.',
-    fields: [eyebrow, heading, intro, { type: 'boolean', name: 'showGauge', label: 'Show evolution gauge' }],
+    fields: [
+      eyebrow,
+      heading,
+      intro,
+      { type: 'boolean', name: 'showGauge', label: 'Show evolution gauge' },
+      { type: 'text', name: 'nowText', label: 'Gauge "Now" label', placeholder: 'e.g. From Vision to Blueprints', help: 'Optional override for the text shown under the progress gauge' },
+    ],
   },
   {
     type: 'buildGallery',
