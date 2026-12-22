@@ -70,7 +70,11 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
       </div>
       <div className="border-t border-sc-ivory/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-sc-ivory/45 sm:flex-row sm:justify-between sm:px-8">
-          <p>© {new Date().getFullYear()} {g.siteName}. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {g.siteName}. All rights reserved.
+            <span aria-hidden className="mx-2">·</span>
+            <Link href="/privacy-policy" className="transition-colors hover:text-sc-gold">Privacy Policy</Link>
+          </p>
           <p>Salon suites for lease in Southeast Atlanta · Moreland Avenue</p>
         </div>
       </div>

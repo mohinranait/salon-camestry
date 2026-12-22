@@ -4,6 +4,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/s
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { UserMenu } from '@/components/admin/user-menu';
 import { requireAdmin } from '@/lib/server/auth';
+import { studioNow } from '@/lib/booking';
 import { getRawSettings } from '@/lib/server/data';
 import { resolveMedia } from '@/lib/server/media';
 import type { ResolvedMediaRef } from '@/lib/types';
@@ -19,16 +20,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const session = await requireAdmin();
   const [newLeads, pendingBookings, settings, me] = await Promise.all([
     db.orm.leads.where({ status: 'new' }).select('id').all(),
-    db.orm.bookings.where({ status: 'pending' }).select('id').all(),
+    db.orm.bookings.where({ status: 'pending' }).select('id', 'date').all(),
     getRawSettings(),
     db.orm.admin_users.where({ id: session.sub }).select('avatar').first(),
   ]);
+  // Match the Upcoming tab: past pending requests no longer need attention.
+  const today = studioNow().date;
+  const upcomingPending = pendingBookings.filter((b) => b.date >= today).length;
   const avatar = me?.avatar ? await resolveMedia<ResolvedMediaRef>({ ...me.avatar }) : null;
 
   return (
     <SidebarProvider>
       <AdminSidebar
-        counts={{ leads: newLeads.length, bookings: pendingBookings.length }}
+        counts={{ leads: newLeads.length, bookings: upcomingPending }}
         phase={settings.phase.current}
       />
       <SidebarInset className="bg-muted/30">

@@ -9,7 +9,7 @@ export default async function MilestonesPage() {
     <>
       <PageHeading
         title="Build-out milestones"
-        description={`Powers the May 2027 tracker and the Behind-the-Build gallery. The evolution gauge is currently at ${buildProgress(milestones)}%.`}
+        description={`Powers the Spring 2027 tracker and the Behind-the-Build gallery. The evolution gauge is currently at ${buildProgress(milestones)}%.`}
       />
       <CollectionManager
         collection="milestones"

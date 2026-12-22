@@ -65,11 +65,6 @@ export function DirectoryClient({ members, specialties, emptyMessage }: { member
                     className="object-cover transition-transform duration-1000 group-hover:scale-105"
                   />
                 )}
-                {m.suiteNumber && (
-                  <span className="absolute top-4 left-4 rounded-full bg-sc-black/80 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sc-gold uppercase backdrop-blur">
-                    Suite {m.suiteNumber}
-                  </span>
-                )}
                 {m.featured && (
                   <span className="absolute top-4 right-4 rounded-full bg-sc-gold px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sc-black uppercase">Featured</span>
                 )}
