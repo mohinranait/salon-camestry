@@ -192,14 +192,11 @@ export function toBookingDoc(row: BookingRow): BookingDoc {
   };
 }
 
-/** Share of the build that is done: completed milestones count fully, in-progress ones half. */
+/** Share of the build reached: each completed or in-progress phase advances the gauge by its full step (e.g. 25%, 50%, 75%, 100%). */
 export function buildProgress(milestones: MilestoneDoc[]) {
   if (milestones.length === 0) return 0;
-  const score = milestones.reduce(
-    (sum, m) => sum + (m.status === 'completed' ? 1 : m.status === 'in-progress' ? 0.5 : 0),
-    0,
-  );
-  return Math.round((score / milestones.length) * 100);
+  const activeSteps = milestones.filter((m) => m.status === 'completed' || m.status === 'in-progress').length;
+  return Math.round((activeSteps / milestones.length) * 100);
 }
 
 /**

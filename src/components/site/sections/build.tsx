@@ -117,7 +117,7 @@ export async function MilestonesSection({ section, settings }: SectionProps) {
           {d.showGauge !== false && <EvolutionGauge progress={progress} milestones={milestones} label={`To ${settings.phase.openingLabel} opening`} nowText={str(d.nowText) || undefined} />}
         </div>
         <ol className="relative">
-          <span className="absolute top-2 bottom-2 left-[15px] w-px bg-gradient-to-b from-sc-gold via-sc-gold/40 to-transparent" aria-hidden />
+          <span className="absolute top-2 bottom-2 left-3.75 w-px bg-linear-to-b from-sc-gold via-sc-gold/40 to-transparent" aria-hidden />
           {milestones.map((m, i) => (
             <li key={m.id} className="reveal relative pb-14 pl-14 last:pb-0">
               <span
