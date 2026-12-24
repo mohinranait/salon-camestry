@@ -46,7 +46,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
   return (
     <Tabs defaultValue="general" className="gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <TabsList className="h-auto flex-wrap">
+        <TabsList className="flex-wrap group-data-horizontal/tabs:h-auto">
           {SETTINGS_TABS.map((t) => (
             <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>
           ))}

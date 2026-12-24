@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'bce8f5567f6969c37a0d90f59f588af915d1e6809b5754a517fd21bfc65732b7'>;
+  StorageHashBase<'4d112a177e021099d77a890d252b92d182cd4c21469d6f4d4380275067ce965b'>;
 export type ExecutionHash =
   ExecutionHashBase<'41d230c727b191923b7c27b9e20a5c2704eca44fa190b0bb94de27e0703782a8'>;
 export type ProfileHash =
@@ -289,6 +289,20 @@ type ContractBase = Omit<
                   ];
                   readonly kind: 'mongo-index';
                   readonly name: 'date_1_time_1';
+                },
+                {
+                  readonly keys: readonly [
+                    { readonly direction: 1; readonly field: 'date' },
+                    { readonly direction: 1; readonly field: 'time' },
+                  ];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'active_slot_unique';
+                  readonly partialFilterExpression: {
+                    readonly status: {
+                      readonly $in: readonly ['pending', 'confirmed', 'completed'];
+                    };
+                  };
+                  readonly unique: true;
                 },
                 {
                   readonly keys: readonly [{ readonly direction: 1; readonly field: 'status' }];

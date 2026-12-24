@@ -1403,6 +1403,30 @@
                   "keys": [
                     {
                       "direction": 1,
+                      "field": "date"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "time"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "active_slot_unique",
+                  "partialFilterExpression": {
+                    "status": {
+                      "$in": [
+                        "pending",
+                        "confirmed",
+                        "completed"
+                      ]
+                    }
+                  },
+                  "unique": true
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
                       "field": "status"
                     }
                   ],
@@ -2235,7 +2259,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "bce8f5567f6969c37a0d90f59f588af915d1e6809b5754a517fd21bfc65732b7"
+    "storageHash": "4d112a177e021099d77a890d252b92d182cd4c21469d6f4d4380275067ce965b"
   },
   "execution": {
     "executionHash": "41d230c727b191923b7c27b9e20a5c2704eca44fa190b0bb94de27e0703782a8",

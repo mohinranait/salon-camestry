@@ -10,3 +10,11 @@ export async function availableSlots(settings: SiteSettings, date: string) {
   const taken = new Set(booked.filter((b) => b.status !== 'cancelled').map((b) => b.time));
   return offered.filter((t) => !taken.has(t));
 }
+
+/** True when the database refused a second active booking for one slot (`active_slot_unique` in the contract). */
+export function isSlotTakenError(error: unknown) {
+  for (let e = error; e instanceof Error; e = e.cause) {
+    if ('code' in e && e.code === 11000) return true;
+  }
+  return false;
+}

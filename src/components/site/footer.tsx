@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Mail, MapPin, Phone } from 'lucide-react';
-import { Facebook, Instagram, Youtube } from '@/components/brand-icons';
+import { Facebook, Instagram, Tiktok, Youtube } from '@/components/brand-icons';
 import { isPhaseVisible, primaryCta, type SiteSettings } from '@/lib/settings';
 import { ButtonLink } from './primitives';
 import { Logo } from './chrome';
@@ -12,6 +12,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
   const social = [
     { href: settings.social.instagramUrl, label: 'Instagram', icon: Instagram },
     { href: settings.social.facebookUrl, label: 'Facebook', icon: Facebook },
+    { href: settings.social.tiktokUrl, label: 'TikTok', icon: Tiktok },
     { href: settings.social.youtubeUrl, label: 'YouTube', icon: Youtube },
   ].filter((s) => s.href);
   const address = `${g.street}, ${g.suite}, ${g.city}, ${g.state} ${g.zip}`;

@@ -4,7 +4,7 @@ import { RevealObserver, StickyCta } from '@/components/site/chrome';
 import { SiteFooter } from '@/components/site/footer';
 import { SmartLink } from '@/components/site/primitives';
 import { getSettings } from '@/lib/server/data';
-import { currentAnnouncement, primaryCta } from '@/lib/settings';
+import { currentAnnouncement, mobileCta } from '@/lib/settings';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
@@ -46,12 +46,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       )}
       {children}
       <SiteFooter settings={settings} />
-      <StickyCta
-        cta={{
-          label: settings.phase.current === 'phase2' ? 'Book a Tour' : 'Join VIP Waitlist',
-          href: primaryCta(settings).href,
-        }}
-      />
+      <StickyCta cta={mobileCta(settings)} />
       <RevealObserver />
     </div>
   );

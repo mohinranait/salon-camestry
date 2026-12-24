@@ -169,6 +169,8 @@ model Booking {
   updatedAt   DateTime @onCreate(now()) @onUpdate(now())
   // Slot availability looks up a day; the badge counts pending requests.
   @@index([date, time])
+  // One active tour per slot, even when two guests submit at once. Cancelled tours free the slot.
+  @@unique([date, time], map: "active_slot_unique", filter: "{\"status\":{\"$in\":[\"pending\",\"confirmed\",\"completed\"]}}")
   @@index([status])
   @@map("bookings")
 }

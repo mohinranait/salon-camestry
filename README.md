@@ -19,7 +19,7 @@ Pre-launch and grand-opening website with a full admin panel.
 4. Load the sample content and images into Cloudinary with `pnpm seed --reset`.
 5. Run it: `pnpm dev`, then open http://localhost:3000 and http://localhost:3000/admin.
 
-`pnpm seed --reset` wipes site content (pages, media, collections, leads, bookings — not admin users) and seeds again.
+`pnpm seed --reset` wipes site content (pages, site settings, milestones, suites, members and the generated sample images) and seeds again. It keeps admin users, the Cloudinary connection, files you uploaded, and leads and bookings; add `--include-inbox` to wipe leads and bookings too.
 
 ## Data model
 

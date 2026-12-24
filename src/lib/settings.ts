@@ -26,6 +26,9 @@ export type SiteSettings = {
     openingLabel: string;
     phase1Cta: LinkValue;
     phase2Cta: LinkValue;
+    /** Text on the button fixed to the bottom of the screen on phones. */
+    phase1MobileLabel: string;
+    phase2MobileLabel: string;
   };
   announcement: {
     enabled: boolean;
@@ -126,6 +129,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     openingLabel: 'Spring 2027',
     phase1Cta: { label: 'Reserve Your Element', href: '/founding-members#waitlist' },
     phase2Cta: { label: 'Test the Chemistry', href: '/book-a-tour' },
+    phase1MobileLabel: 'Join VIP Waitlist',
+    phase2MobileLabel: 'Book a Tour',
   },
   announcement: {
     enabled: true,
@@ -309,4 +314,10 @@ export function currentAnnouncement(settings: SiteSettings) {
 
 export function primaryCta(settings: SiteSettings): LinkValue {
   return settings.phase.current === 'phase2' ? settings.phase.phase2Cta : settings.phase.phase1Cta;
+}
+
+/** The phone-only bottom button: its own text, with the primary button's link. Empty text falls back to the default. */
+export function mobileCta(settings: SiteSettings): LinkValue {
+  const key = settings.phase.current === 'phase2' ? 'phase2MobileLabel' : 'phase1MobileLabel';
+  return { label: settings.phase[key]?.trim() || DEFAULT_SETTINGS.phase[key], href: primaryCta(settings).href };
 }

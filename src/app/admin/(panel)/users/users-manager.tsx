@@ -241,14 +241,14 @@ function EditDialog({ user, self, tab, onTabChange, onClose }: { user: User; sel
               className="space-y-4 pt-3"
               onSubmit={(e) => {
                 e.preventDefault();
-                run(() => setAdminPassword(user.id, { current: pw.current, next: pw.next }), self ? 'Password changed' : `New password set for ${user.name}`, (r) => {
+                run(() => setAdminPassword(user.id, { current: pw.current, next: pw.next }), self ? 'Password changed. Other devices are signed out' : `New password set for ${user.name}`, (r) => {
                   if (r.ok) onClose();
                 });
               }}
             >
               {!self && (
                 <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                  This replaces {user.name}&rsquo;s current password. Share the new one with them privately.
+                  This replaces {user.name}&rsquo;s current password and signs them out. Share the new one with them privately.
                 </p>
               )}
               {self && (

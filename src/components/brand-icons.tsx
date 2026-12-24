@@ -19,6 +19,14 @@ export function Facebook({ className }: Props) {
   );
 }
 
+export function Tiktok({ className }: Props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M16 3h-3.2v12.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.4a5.9 5.9 0 1 0 5 5.8V9a7.3 7.3 0 0 0 4.2 1.4V7.2A4.3 4.3 0 0 1 16 3Z" />
+    </svg>
+  );
+}
+
 export function Youtube({ className }: Props) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>

@@ -2,7 +2,7 @@ import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/prisma/db';
 import { getRawSettings } from '@/lib/server/data';
-import { availableSlots } from '@/lib/server/bookings';
+import { availableSlots, isSlotTakenError } from '@/lib/server/bookings';
 import { adminUrl, renderTemplate, sendEmail } from '@/lib/server/email';
 import { clientKey, rateLimit } from '@/lib/server/rate-limit';
 import { formatDate, formatTime } from '@/lib/booking';
@@ -20,6 +20,10 @@ const schema = z.object({
   company: z.string().optional(), // honeypot
 });
 
+function slotTaken() {
+  return NextResponse.json({ error: 'That time was just taken. Please choose another slot.' }, { status: 409 });
+}
+
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
@@ -36,10 +40,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
   }
   const slots = await availableSlots(settings, data.date);
-  if (!slots.includes(data.time)) {
-    return NextResponse.json({ error: 'That time was just taken. Please choose another slot.' }, { status: 409 });
-  }
+  if (!slots.includes(data.time)) return slotTaken();
 
+  // Two guests can pass the check above at the same moment; the database lets only one of them in.
   const booking = await db.orm.bookings.create({
     name: data.name,
     email: data.email.toLowerCase(),
@@ -50,7 +53,11 @@ export async function POST(request: Request) {
     notes: data.notes,
     status: 'pending',
     emailStatus: 'pending',
+  }).catch((err: unknown) => {
+    if (isSlotTakenError(err)) return null;
+    throw err;
   });
+  if (!booking) return slotTaken();
 
   const vars = {
     name: data.name,

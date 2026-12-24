@@ -9,6 +9,7 @@ import { db } from '@/prisma/db';
 import { createSession, destroySession, requireAdmin } from '@/lib/server/auth';
 import { expirePagesListCache, expireSiteCache } from '@/lib/server/cache';
 import { getRawSettings, SETTINGS_KEY } from '@/lib/server/data';
+import { isSlotTakenError } from '@/lib/server/bookings';
 import { adminUrl, renderTemplate, sendEmail } from '@/lib/server/email';
 import { formatDate, formatTime } from '@/lib/booking';
 import { stripResolvedMedia } from '@/lib/server/media';
@@ -51,7 +52,7 @@ export async function login(_prev: { error?: string } | undefined, formData: For
     return { error: 'Email or password is incorrect' };
   }
   await db.orm.admin_users.where({ id: user.id }).update({ lastLoginAt: new Date() });
-  await createSession({ id: user.id, email: user.email, name: user.name, role: user.role });
+  await createSession(user);
   redirect(next.startsWith('/admin') ? next : '/admin');
 }
 
@@ -367,6 +368,8 @@ export async function updateBooking(id: string, status: 'pending' | 'confirmed' 
     revalidatePath('/admin', 'layout');
     return { ok: true, id: notified ? 'notified' : undefined };
   } catch (e) {
+    // Reopening a cancelled tour whose slot has since gone to someone else.
+    if (isSlotTakenError(e)) return { ok: false, error: 'Another tour is already booked for that time' };
     return fail(e);
   }
 }
@@ -424,7 +427,7 @@ export async function updateAdminUser(id: string, input: unknown): Promise<Actio
     if (taken && taken.id !== id) return { ok: false, error: 'Another admin already uses that email' };
     await db.orm.admin_users.where({ id }).update({ name: data.name, email: data.email, avatar: stripResolvedMedia(data.avatar) });
     // The sidebar reads name and email from the session, so re-issue it for your own account.
-    if (id === session.sub) await createSession({ id, email: data.email, name: data.name, role: user.role });
+    if (id === session.sub) await createSession({ ...user, email: data.email, name: data.name });
     revalidatePath('/admin', 'layout');
     return { ok: true };
   } catch (e) {
@@ -434,7 +437,7 @@ export async function updateAdminUser(id: string, input: unknown): Promise<Actio
 
 const newPassword = z.string().min(10, 'New password must be at least 10 characters');
 
-/** Changes your own password (needs the current one) or resets another admin's. */
+/** Changes your own password (needs the current one) or resets another admin's. Ends every session opened with the old one. */
 export async function setAdminPassword(id: string, input: unknown): Promise<ActionResult> {
   const session = await requireAdmin();
   try {
@@ -447,7 +450,10 @@ export async function setAdminPassword(id: string, input: unknown): Promise<Acti
     if (self && !(await bcrypt.compare(data.current ?? '', user.passwordHash))) {
       return { ok: false, error: 'Current password is incorrect' };
     }
-    await db.orm.admin_users.where({ id }).update({ passwordHash: await bcrypt.hash(data.next, 12) });
+    const passwordHash = await bcrypt.hash(data.next, 12);
+    await db.orm.admin_users.where({ id }).update({ passwordHash });
+    // Keep this device signed in; every other one has to use the new password.
+    if (self) await createSession({ ...user, passwordHash });
     return { ok: true };
   } catch (e) {
     return fail(e);

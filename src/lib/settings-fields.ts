@@ -53,8 +53,10 @@ export const SETTINGS_TABS: SettingsTab[] = [
         fields: [
           { type: 'select', name: 'current', label: 'Current phase', options: [{ value: 'phase1', label: 'Phase 1 · Pre-launch (VIP waitlist)' }, { value: 'phase2', label: 'Phase 2 · Launch (tours & directory)' }] },
           { type: 'text', name: 'openingLabel', label: 'Opening date label', placeholder: 'May 2027' },
-          { type: 'link', name: 'phase1Cta', label: 'Phase 1 primary button', help: 'Sticky mobile button and every "site-wide CTA"' },
+          { type: 'link', name: 'phase1Cta', label: 'Phase 1 primary button', help: 'Header, footer and every "site-wide CTA"' },
           { type: 'link', name: 'phase2Cta', label: 'Phase 2 primary button' },
+          { type: 'text', name: 'phase1MobileLabel', label: 'Phase 1 mobile button text', placeholder: 'Join VIP Waitlist', help: 'The button fixed to the bottom of the screen on phones. It opens the Phase 1 primary button link' },
+          { type: 'text', name: 'phase2MobileLabel', label: 'Phase 2 mobile button text', placeholder: 'Book a Tour', help: 'Same button after launch. It opens the Phase 2 primary button link' },
         ],
       },
       {
