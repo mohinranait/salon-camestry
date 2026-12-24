@@ -2,6 +2,7 @@
 
 import bcrypt from 'bcryptjs';
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/prisma/db';
@@ -11,6 +12,7 @@ import { getRawSettings, SETTINGS_KEY } from '@/lib/server/data';
 import { adminUrl, renderTemplate, sendEmail } from '@/lib/server/email';
 import { formatDate, formatTime } from '@/lib/booking';
 import { stripResolvedMedia } from '@/lib/server/media';
+import { clientKey, rateLimit } from '@/lib/server/rate-limit';
 import { getInstagramStatus, refreshInstagramToken, type InstagramStatus } from '@/lib/server/instagram';
 import { DEFAULT_SETTINGS, mergeSettings, type SiteSettings } from '@/lib/settings';
 import { SECTION_MAP } from '@/lib/sections/registry';
@@ -39,6 +41,11 @@ export async function login(_prev: { error?: string } | undefined, formData: For
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   const password = String(formData.get('password') ?? '');
   const next = String(formData.get('next') ?? '/admin');
+  // Slow down password guessing: per visitor, and per account in case the visitor address is faked.
+  const visitor = clientKey({ headers: await headers() } as Request);
+  if (!rateLimit(`login:${visitor}:${email}`, 10) || !rateLimit(`login:${email}`, 50)) {
+    return { error: 'Too many attempts. Please try again in 10 minutes.' };
+  }
   const user = await db.orm.admin_users.where({ email }).first();
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     return { error: 'Email or password is incorrect' };
