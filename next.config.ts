@@ -16,14 +16,6 @@ const nextConfig: NextConfig = {
       { source: '/admin/signin', destination: '/admin/login', permanent: false },
     ];
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;
