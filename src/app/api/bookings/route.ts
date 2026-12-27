@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { db } from '@/prisma/db';
 import { getRawSettings } from '@/lib/server/data';
 import { availableSlots, isSlotTakenError } from '@/lib/server/bookings';
+import { resolveAttribution } from '@/lib/server/attribution';
 import { adminUrl, renderTemplate, sendEmail } from '@/lib/server/email';
 import { clientKey, rateLimit } from '@/lib/server/rate-limit';
 import { formatDate, formatTime } from '@/lib/booking';
+import { formatUtmSummary } from '@/lib/utm';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +20,7 @@ const schema = z.object({
   time: z.string().regex(/^\d{2}:\d{2}$/, 'Choose a time'),
   notes: z.string().trim().max(2000).optional().default(''),
   company: z.string().optional(), // honeypot
+  attribution: z.unknown().optional(),
 });
 
 function slotTaken() {
@@ -39,7 +42,7 @@ export async function POST(request: Request) {
   if (!rateLimit(`booking:${clientKey(request)}`)) {
     return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
   }
-  const slots = await availableSlots(settings, data.date);
+  const [slots, utm] = await Promise.all([availableSlots(settings, data.date), resolveAttribution(data.attribution)]);
   if (!slots.includes(data.time)) return slotTaken();
 
   // Two guests can pass the check above at the same moment; the database lets only one of them in.
@@ -53,11 +56,18 @@ export async function POST(request: Request) {
     notes: data.notes,
     status: 'pending',
     emailStatus: 'pending',
+    utmSource: utm.utmSource || undefined,
+    utmMedium: utm.utmMedium || undefined,
+    utmCampaign: utm.utmCampaign || undefined,
+    utmContent: utm.utmContent || undefined,
+    qrSlug: utm.qrSlug || undefined,
+    landingPath: utm.landingPath || undefined,
   }).catch((err: unknown) => {
     if (isSlotTakenError(err)) return null;
     throw err;
   });
   if (!booking) return slotTaken();
+  const sourceLine = formatUtmSummary(utm);
 
   const vars = {
     name: data.name,
@@ -83,7 +93,7 @@ export async function POST(request: Request) {
       await sendEmail(settings, {
         to: settings.emails.notifyEmail,
         subject: `New tour request: ${data.name} on ${vars.date} at ${vars.time}`,
-        text: `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone}\nSpecialty: ${data.specialty || '—'}\nWhen: ${vars.date} at ${vars.time}\nNotes: ${data.notes || '—'}\n\nConfirm it here: ${adminUrl('/admin/bookings')}`,
+        text: `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone}\nSpecialty: ${data.specialty || '—'}\nWhen: ${vars.date} at ${vars.time}\n${sourceLine ? `Source: ${sourceLine}${utm.qrSlug ? ` (QR: ${utm.qrSlug})` : ''}\n` : ''}Notes: ${data.notes || '—'}\n\nConfirm it here: ${adminUrl('/admin/bookings')}`,
         replyTo: data.email,
       });
     }

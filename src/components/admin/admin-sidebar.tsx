@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BookOpen, CalendarCheck, Cloud, ExternalLink, FileText, Mail, Gauge, HardHat, ImageIcon, LayoutGrid, Settings, Sparkles, UserCog, Users,
+  BookOpen, CalendarCheck, Cloud, ExternalLink, FileText, Mail, Gauge, HardHat, ImageIcon, LayoutGrid, QrCode, Settings, Sparkles, UserCog, Users,
   UsersRound,
 } from 'lucide-react';
 import {
@@ -27,6 +27,7 @@ const groups = [
       { href: '/admin/milestones', label: 'Build-out milestones', icon: HardHat },
       { href: '/admin/suites', label: 'Suites', icon: LayoutGrid },
       { href: '/admin/members', label: 'Member directory', icon: UsersRound },
+      { href: '/admin/qr', label: 'QR & UTM tracking', icon: QrCode },
     ],
   },
   {

@@ -68,6 +68,11 @@ export function BookingsTable({ bookings }: { bookings: BookingDoc[] }) {
                   <p className="text-xs text-muted-foreground">
                     <a href={`mailto:${b.email}`} className="hover:underline">{b.email}</a> · <a href={`tel:${b.phone}`} className="hover:underline">{b.phone}</a>
                   </p>
+                  {(b.utmSource || b.qrSlug) && (
+                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100/80 px-2 py-0.5 text-[10px] font-medium text-amber-900">
+                      Source: {b.utmSource || 'qr'}{b.qrSlug ? ` (${b.qrSlug})` : ''}
+                    </p>
+                  )}
                   <p className="text-[11px] text-muted-foreground">Last email: {EMAIL_LABEL[b.emailStatus] ?? b.emailStatus}</p>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{b.specialty || '—'}</TableCell>

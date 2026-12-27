@@ -128,6 +128,12 @@ export type LeadDoc = {
   status: LeadStatus;
   notes: string;
   emailStatus: string;
+  utmSource: string;
+  utmMedium: string;
+  utmCampaign: string;
+  utmContent: string;
+  qrSlug: string;
+  landingPath: string;
   createdAt: string;
 };
 
@@ -144,5 +150,38 @@ export type BookingDoc = {
   notes: string;
   status: BookingStatus;
   emailStatus: string;
+  utmSource: string;
+  utmMedium: string;
+  utmCampaign: string;
+  utmContent: string;
+  qrSlug: string;
+  landingPath: string;
+  createdAt: string;
+};
+
+export type QrLinkDoc = {
+  id: string;
+  slug: string;
+  name: string;
+  destination: string;
+  utmSource: string;
+  utmMedium: string;
+  utmCampaign: string;
+  utmContent: string;
+  active: boolean;
+  scanCount: number;
+  lastScannedAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type QrScanDoc = {
+  id: string;
+  qrLinkId: string;
+  slug: string;
+  destination: string;
+  userAgent: string;
+  referer: string;
+  visitorHash: string;
   createdAt: string;
 };

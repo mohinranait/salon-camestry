@@ -13,9 +13,17 @@ function csvCell(value: string) {
 export async function GET() {
   if (!(await getSession())) return new Response('Unauthorized', { status: 401 });
   const rows = (await db.orm.leads.orderBy({ createdAt: -1 }).all()).map(toLeadDoc);
-  const header = ['Date', 'Name', 'Email', 'Phone', 'Specialty', 'Suite size', 'Wet/Dry', 'Target move-in', 'Status', 'Message', 'Notes', 'Welcome email'];
+  const header = [
+    'Date', 'Name', 'Email', 'Phone', 'Specialty', 'Suite size', 'Wet/Dry', 'Target move-in', 'Status',
+    'Source (utm_source)', 'Medium (utm_medium)', 'Campaign (utm_campaign)', 'Content (utm_content)', 'QR slug', 'Landing page',
+    'Message', 'Notes', 'Welcome email',
+  ];
   const lines = rows.map((l) =>
-    [l.createdAt.slice(0, 10), l.name, l.email, l.phone, l.specialty, l.suiteSize, l.suiteType, l.moveIn, l.status, l.message, l.notes, l.emailStatus]
+    [
+      l.createdAt.slice(0, 10), l.name, l.email, l.phone, l.specialty, l.suiteSize, l.suiteType, l.moveIn, l.status,
+      l.utmSource, l.utmMedium, l.utmCampaign, l.utmContent, l.qrSlug, l.landingPath,
+      l.message, l.notes, l.emailStatus,
+    ]
       .map(csvCell)
       .join(','),
   );

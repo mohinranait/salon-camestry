@@ -32,17 +32,25 @@ export function LeadsTable({ leads }: { leads: LeadDoc[] }) {
   const { pending, run } = useAction();
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<string>('all');
+  const [sourceFilter, setSourceFilter] = useState<string>('all');
   const [active, setActive] = useState<LeadDoc | null>(null);
   const [notes, setNotes] = useState('');
+
+  const sources = useMemo(
+    () => Array.from(new Set(leads.map((l) => l.utmSource).filter(Boolean))).sort(),
+    [leads],
+  );
 
   const filtered = useMemo(() => {
     const needle = q.toLowerCase();
     return leads.filter(
       (l) =>
         (status === 'all' || l.status === status) &&
-        (!needle || [l.name, l.email, l.phone, l.specialty].some((v) => v.toLowerCase().includes(needle))),
+        (sourceFilter === 'all' ||
+          (sourceFilter === '__tracked__' ? Boolean(l.utmSource || l.qrSlug) : l.utmSource === sourceFilter)) &&
+        (!needle || [l.name, l.email, l.phone, l.specialty, l.utmSource, l.utmCampaign, l.qrSlug].some((v) => v.toLowerCase().includes(needle))),
     );
-  }, [leads, q, status]);
+  }, [leads, q, status, sourceFilter]);
 
   const counts = useMemo(() => Object.fromEntries(STATUSES.map((s) => [s.value, leads.filter((l) => l.status === s.value).length])), [leads]);
 
@@ -75,8 +83,20 @@ export function LeadsTable({ leads }: { leads: LeadDoc[] }) {
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone, specialty" className="bg-background pl-8" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, specialty, UTM" className="bg-background pl-8" />
         </div>
+        {sources.length > 0 && (
+          <Select value={sourceFilter} onValueChange={(v) => setSourceFilter(v ?? 'all')}>
+            <SelectTrigger className="w-48 bg-background"><SelectValue placeholder="All sources" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All sources</SelectItem>
+              <SelectItem value="__tracked__">Any QR / UTM campaign</SelectItem>
+              {sources.map((src) => (
+                <SelectItem key={src} value={src}>{src}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         {/* A file download from an API route, not a page navigation. */}
         <Button nativeButton={false} variant="outline" className="ml-auto" render={<a href="/api/admin/leads/export" download />}>
           <Download /> Export CSV
@@ -90,7 +110,7 @@ export function LeadsTable({ leads }: { leads: LeadDoc[] }) {
               <TableHead>Name</TableHead>
               <TableHead className="hidden md:table-cell">Specialty</TableHead>
               <TableHead className="hidden lg:table-cell">Suite preference</TableHead>
-              <TableHead className="hidden lg:table-cell">Move-in</TableHead>
+              <TableHead className="hidden xl:table-cell">Source</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="hidden sm:table-cell">Received</TableHead>
             </TableRow>
@@ -109,7 +129,15 @@ export function LeadsTable({ leads }: { leads: LeadDoc[] }) {
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{l.specialty}</TableCell>
                 <TableCell className="hidden lg:table-cell">{l.suiteSize} · {l.suiteType}</TableCell>
-                <TableCell className="hidden lg:table-cell">{l.moveIn}</TableCell>
+                <TableCell className="hidden xl:table-cell">
+                  {l.utmSource || l.qrSlug ? (
+                    <Badge variant="secondary" className="bg-amber-100/80 text-amber-900">
+                      {l.utmSource || `QR: ${l.qrSlug}`}
+                    </Badge>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">Direct</span>
+                  )}
+                </TableCell>
                 <TableCell>
                   <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', statusMeta(l.status).className)}>{statusMeta(l.status).label}</span>
                 </TableCell>
@@ -141,6 +169,34 @@ export function LeadsTable({ leads }: { leads: LeadDoc[] }) {
                   <dt className="text-muted-foreground">Wet / dry</dt><dd>{active.suiteType}</dd>
                   <dt className="text-muted-foreground">Move-in</dt><dd>{active.moveIn}</dd>
                   <dt className="text-muted-foreground">Welcome email</dt><dd><Badge variant="secondary">{EMAIL_LABEL[active.emailStatus] ?? active.emailStatus}</Badge></dd>
+                  {(active.utmSource || active.qrSlug) && (
+                    <>
+                      <dt className="text-muted-foreground">Source</dt>
+                      <dd className="break-all font-medium">{active.utmSource || '—'}</dd>
+                      <dt className="text-muted-foreground">Medium</dt>
+                      <dd className="break-all">{active.utmMedium || '—'}</dd>
+                      <dt className="text-muted-foreground">Campaign</dt>
+                      <dd className="break-all">{active.utmCampaign || '—'}</dd>
+                      {active.utmContent && (
+                        <>
+                          <dt className="text-muted-foreground">Content</dt>
+                          <dd className="break-all">{active.utmContent}</dd>
+                        </>
+                      )}
+                      {active.qrSlug && (
+                        <>
+                          <dt className="text-muted-foreground">QR link</dt>
+                          <dd className="font-mono text-xs">/go/{active.qrSlug}</dd>
+                        </>
+                      )}
+                      {active.landingPath && (
+                        <>
+                          <dt className="text-muted-foreground">Landing path</dt>
+                          <dd className="break-all font-mono text-xs">{active.landingPath}</dd>
+                        </>
+                      )}
+                    </>
+                  )}
                 </dl>
                 {active.message && (
                   <div className="rounded-lg bg-muted p-3 text-sm whitespace-pre-wrap">{active.message}</div>

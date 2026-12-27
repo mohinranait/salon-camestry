@@ -12,6 +12,8 @@ import type {
   PageDoc,
   SectionInstance,
   SuiteDoc,
+  QrLinkDoc,
+  QrScanDoc,
 } from '@/lib/types';
 
 export const SETTINGS_KEY = 'site';
@@ -171,6 +173,12 @@ export function toLeadDoc(row: LeadRow): LeadDoc {
     status: row.status as LeadDoc['status'],
     notes: row.notes,
     emailStatus: row.emailStatus,
+    utmSource: row.utmSource ?? '',
+    utmMedium: row.utmMedium ?? '',
+    utmCampaign: row.utmCampaign ?? '',
+    utmContent: row.utmContent ?? '',
+    qrSlug: row.qrSlug ?? '',
+    landingPath: row.landingPath ?? '',
     createdAt: iso(row.createdAt),
   };
 }
@@ -188,6 +196,45 @@ export function toBookingDoc(row: BookingRow): BookingDoc {
     notes: row.notes,
     status: row.status as BookingDoc['status'],
     emailStatus: row.emailStatus,
+    utmSource: row.utmSource ?? '',
+    utmMedium: row.utmMedium ?? '',
+    utmCampaign: row.utmCampaign ?? '',
+    utmContent: row.utmContent ?? '',
+    qrSlug: row.qrSlug ?? '',
+    landingPath: row.landingPath ?? '',
+    createdAt: iso(row.createdAt),
+  };
+}
+
+type QrLinkRow = Awaited<ReturnType<typeof db.orm.qr_links.create>>;
+export function toQrLinkDoc(row: QrLinkRow): QrLinkDoc {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    destination: row.destination,
+    utmSource: row.utmSource,
+    utmMedium: row.utmMedium,
+    utmCampaign: row.utmCampaign,
+    utmContent: row.utmContent,
+    active: row.active,
+    scanCount: row.scanCount,
+    lastScannedAt: iso(row.lastScannedAt),
+    createdAt: iso(row.createdAt),
+    updatedAt: iso(row.updatedAt),
+  };
+}
+
+type QrScanRow = Awaited<ReturnType<typeof db.orm.qr_scans.create>>;
+export function toQrScanDoc(row: QrScanRow): QrScanDoc {
+  return {
+    id: row.id,
+    qrLinkId: row.qrLinkId,
+    slug: row.slug,
+    destination: row.destination,
+    userAgent: row.userAgent,
+    referer: row.referer,
+    visitorHash: row.visitorHash,
     createdAt: iso(row.createdAt),
   };
 }

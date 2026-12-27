@@ -2,8 +2,10 @@ import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/prisma/db';
 import { getRawSettings } from '@/lib/server/data';
+import { resolveAttribution } from '@/lib/server/attribution';
 import { adminUrl, renderTemplate, sendEmail } from '@/lib/server/email';
 import { clientKey, rateLimit } from '@/lib/server/rate-limit';
+import { formatUtmSummary } from '@/lib/utm';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +19,7 @@ const schema = z.object({
   moveIn: z.string().trim().min(1, 'Choose a target move-in').max(60),
   message: z.string().trim().max(2000).optional().default(''),
   company: z.string().optional(), // honeypot
+  attribution: z.unknown().optional(),
 });
 
 export async function POST(request: Request) {
@@ -32,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Too many submissions. Please try again later.' }, { status: 429 });
   }
 
-  const settings = await getRawSettings();
+  const [settings, utm] = await Promise.all([getRawSettings(), resolveAttribution(data.attribution)]);
   const lead = await db.orm.leads.create({
     name: data.name,
     phone: data.phone,
@@ -45,7 +48,14 @@ export async function POST(request: Request) {
     status: 'new',
     notes: '',
     emailStatus: 'pending',
+    utmSource: utm.utmSource || undefined,
+    utmMedium: utm.utmMedium || undefined,
+    utmCampaign: utm.utmCampaign || undefined,
+    utmContent: utm.utmContent || undefined,
+    qrSlug: utm.qrSlug || undefined,
+    landingPath: utm.landingPath || undefined,
   });
+  const sourceLine = formatUtmSummary(utm);
 
   const vars = {
     name: data.name,
@@ -85,7 +95,7 @@ Phone: ${data.phone}
 Specialty / license: ${data.specialty}
 Suite: ${data.suiteSize} · ${data.suiteType}
 Target move-in: ${data.moveIn}
-Message: ${data.message || '—'}
+${sourceLine ? `Source / campaign: ${sourceLine}${utm.qrSlug ? ` (QR: ${utm.qrSlug})` : ''}\n` : ''}Message: ${data.message || '—'}
 
 View all leads: ${adminUrl('/admin/leads')}`,
         replyTo: data.email,

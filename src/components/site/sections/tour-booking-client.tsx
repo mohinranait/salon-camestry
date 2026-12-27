@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Loader2 } from 'lucide-react';
 import { addDays, formatDate, formatTime, weekday } from '@/lib/booking';
 import { cn } from '@/lib/utils';
+import { readClientUtm } from '@/components/site/utm-tracker';
 import { SelectField, TextAreaField, TextField } from '../form-fields';
 
 type Window = { min: string; max: string };
@@ -91,7 +92,7 @@ export function TourBookingClient({
     }
     setError('');
     setState('sending');
-    const payload = { ...Object.fromEntries(new FormData(e.currentTarget).entries()), date, time };
+    const payload = { ...Object.fromEntries(new FormData(e.currentTarget).entries()), date, time, attribution: readClientUtm() };
     try {
       const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const body = await res.json().catch(() => ({}));

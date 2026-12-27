@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import { RevealObserver, StickyCta } from '@/components/site/chrome';
 import { SiteFooter } from '@/components/site/footer';
 import { SmartLink } from '@/components/site/primitives';
+import { UtmTracker } from '@/components/site/utm-tracker';
 import { getSettings } from '@/lib/server/data';
 import { currentAnnouncement, mobileCta } from '@/lib/settings';
 
@@ -48,6 +49,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteFooter settings={settings} />
       <StickyCta cta={mobileCta(settings)} />
       <RevealObserver />
+      <UtmTracker />
     </div>
   );
 }

@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4d112a177e021099d77a890d252b92d182cd4c21469d6f4d4380275067ce965b'>;
+  StorageHashBase<'7b7b72b253c4882959a68933b78269096e4888b0c2f7199045579e5c695a2e38'>;
 export type ExecutionHash =
-  ExecutionHashBase<'41d230c727b191923b7c27b9e20a5c2704eca44fa190b0bb94de27e0703782a8'>;
+  ExecutionHashBase<'f716c9f7aac2e98e94040f879b35d135db62a380b0d4694cea8dc7f5697814dd'>;
 export type ProfileHash =
   ProfileHashBase<'251b3ce23f6c9f561892e7c1af9d2cc941a13d64ba1aa7226b90036b09568cc3'>;
 
@@ -80,13 +80,19 @@ export namespace Models {
     email: FieldOutputTypes['__unbound__']['Booking']['email'];
     emailStatus: FieldOutputTypes['__unbound__']['Booking']['emailStatus'];
     id: FieldOutputTypes['__unbound__']['Booking']['id'];
+    landingPath: FieldOutputTypes['__unbound__']['Booking']['landingPath'];
     name: FieldOutputTypes['__unbound__']['Booking']['name'];
     notes: FieldOutputTypes['__unbound__']['Booking']['notes'];
     phone: FieldOutputTypes['__unbound__']['Booking']['phone'];
+    qrSlug: FieldOutputTypes['__unbound__']['Booking']['qrSlug'];
     specialty: FieldOutputTypes['__unbound__']['Booking']['specialty'];
     status: FieldOutputTypes['__unbound__']['Booking']['status'];
     time: FieldOutputTypes['__unbound__']['Booking']['time'];
     updatedAt: FieldOutputTypes['__unbound__']['Booking']['updatedAt'];
+    utmCampaign: FieldOutputTypes['__unbound__']['Booking']['utmCampaign'];
+    utmContent: FieldOutputTypes['__unbound__']['Booking']['utmContent'];
+    utmMedium: FieldOutputTypes['__unbound__']['Booking']['utmMedium'];
+    utmSource: FieldOutputTypes['__unbound__']['Booking']['utmSource'];
     readonly [RelationKeys]?: never;
   };
   export type unbound_Lead = {
@@ -94,16 +100,22 @@ export namespace Models {
     email: FieldOutputTypes['__unbound__']['Lead']['email'];
     emailStatus: FieldOutputTypes['__unbound__']['Lead']['emailStatus'];
     id: FieldOutputTypes['__unbound__']['Lead']['id'];
+    landingPath: FieldOutputTypes['__unbound__']['Lead']['landingPath'];
     message: FieldOutputTypes['__unbound__']['Lead']['message'];
     moveIn: FieldOutputTypes['__unbound__']['Lead']['moveIn'];
     name: FieldOutputTypes['__unbound__']['Lead']['name'];
     notes: FieldOutputTypes['__unbound__']['Lead']['notes'];
     phone: FieldOutputTypes['__unbound__']['Lead']['phone'];
+    qrSlug: FieldOutputTypes['__unbound__']['Lead']['qrSlug'];
     specialty: FieldOutputTypes['__unbound__']['Lead']['specialty'];
     status: FieldOutputTypes['__unbound__']['Lead']['status'];
     suiteSize: FieldOutputTypes['__unbound__']['Lead']['suiteSize'];
     suiteType: FieldOutputTypes['__unbound__']['Lead']['suiteType'];
     updatedAt: FieldOutputTypes['__unbound__']['Lead']['updatedAt'];
+    utmCampaign: FieldOutputTypes['__unbound__']['Lead']['utmCampaign'];
+    utmContent: FieldOutputTypes['__unbound__']['Lead']['utmContent'];
+    utmMedium: FieldOutputTypes['__unbound__']['Lead']['utmMedium'];
+    utmSource: FieldOutputTypes['__unbound__']['Lead']['utmSource'];
     readonly [RelationKeys]?: never;
   };
   export type unbound_Media = {
@@ -174,6 +186,33 @@ export namespace Models {
     updatedAt: FieldOutputTypes['__unbound__']['Page']['updatedAt'];
     readonly [RelationKeys]?: never;
   };
+  export type unbound_QrLink = {
+    active: FieldOutputTypes['__unbound__']['QrLink']['active'];
+    createdAt: FieldOutputTypes['__unbound__']['QrLink']['createdAt'];
+    destination: FieldOutputTypes['__unbound__']['QrLink']['destination'];
+    id: FieldOutputTypes['__unbound__']['QrLink']['id'];
+    lastScannedAt: FieldOutputTypes['__unbound__']['QrLink']['lastScannedAt'];
+    name: FieldOutputTypes['__unbound__']['QrLink']['name'];
+    scanCount: FieldOutputTypes['__unbound__']['QrLink']['scanCount'];
+    slug: FieldOutputTypes['__unbound__']['QrLink']['slug'];
+    updatedAt: FieldOutputTypes['__unbound__']['QrLink']['updatedAt'];
+    utmCampaign: FieldOutputTypes['__unbound__']['QrLink']['utmCampaign'];
+    utmContent: FieldOutputTypes['__unbound__']['QrLink']['utmContent'];
+    utmMedium: FieldOutputTypes['__unbound__']['QrLink']['utmMedium'];
+    utmSource: FieldOutputTypes['__unbound__']['QrLink']['utmSource'];
+    readonly [RelationKeys]?: never;
+  };
+  export type unbound_QrScan = {
+    createdAt: FieldOutputTypes['__unbound__']['QrScan']['createdAt'];
+    destination: FieldOutputTypes['__unbound__']['QrScan']['destination'];
+    id: FieldOutputTypes['__unbound__']['QrScan']['id'];
+    qrLinkId: FieldOutputTypes['__unbound__']['QrScan']['qrLinkId'];
+    referer: FieldOutputTypes['__unbound__']['QrScan']['referer'];
+    slug: FieldOutputTypes['__unbound__']['QrScan']['slug'];
+    userAgent: FieldOutputTypes['__unbound__']['QrScan']['userAgent'];
+    visitorHash: FieldOutputTypes['__unbound__']['QrScan']['visitorHash'];
+    readonly [RelationKeys]?: never;
+  };
   export type unbound_Setting = {
     data: FieldOutputTypes['__unbound__']['Setting']['data'];
     id: FieldOutputTypes['__unbound__']['Setting']['id'];
@@ -212,6 +251,8 @@ export declare const models: {
     Member: Models.unbound_Member;
     Milestone: Models.unbound_Milestone;
     Page: Models.unbound_Page;
+    QrLink: Models.unbound_QrLink;
+    QrScan: Models.unbound_QrScan;
     Setting: Models.unbound_Setting;
     Suite: Models.unbound_Suite;
   };
@@ -309,6 +350,11 @@ type ContractBase = Omit<
                   readonly kind: 'mongo-index';
                   readonly name: 'status_1';
                 },
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'utmSource' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'utmSource_1';
+                },
               ];
               readonly kind: 'mongo-collection';
               readonly validator: {
@@ -321,13 +367,19 @@ type ContractBase = Omit<
                     readonly date: { readonly bsonType: 'string' };
                     readonly email: { readonly bsonType: 'string' };
                     readonly emailStatus: { readonly bsonType: 'string' };
+                    readonly landingPath: { readonly bsonType: readonly ['null', 'string'] };
                     readonly name: { readonly bsonType: 'string' };
                     readonly notes: { readonly bsonType: 'string' };
                     readonly phone: { readonly bsonType: 'string' };
+                    readonly qrSlug: { readonly bsonType: readonly ['null', 'string'] };
                     readonly specialty: { readonly bsonType: 'string' };
                     readonly status: { readonly bsonType: 'string' };
                     readonly time: { readonly bsonType: 'string' };
                     readonly updatedAt: { readonly bsonType: 'date' };
+                    readonly utmCampaign: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly utmContent: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly utmMedium: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly utmSource: { readonly bsonType: readonly ['null', 'string'] };
                   };
                   readonly required: readonly [
                     '_id',
@@ -361,6 +413,11 @@ type ContractBase = Omit<
                   readonly kind: 'mongo-index';
                   readonly name: 'status_1';
                 },
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'utmSource' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'utmSource_1';
+                },
               ];
               readonly kind: 'mongo-collection';
               readonly validator: {
@@ -372,16 +429,22 @@ type ContractBase = Omit<
                     readonly createdAt: { readonly bsonType: 'date' };
                     readonly email: { readonly bsonType: 'string' };
                     readonly emailStatus: { readonly bsonType: 'string' };
+                    readonly landingPath: { readonly bsonType: readonly ['null', 'string'] };
                     readonly message: { readonly bsonType: 'string' };
                     readonly moveIn: { readonly bsonType: 'string' };
                     readonly name: { readonly bsonType: 'string' };
                     readonly notes: { readonly bsonType: 'string' };
                     readonly phone: { readonly bsonType: 'string' };
+                    readonly qrSlug: { readonly bsonType: readonly ['null', 'string'] };
                     readonly specialty: { readonly bsonType: 'string' };
                     readonly status: { readonly bsonType: 'string' };
                     readonly suiteSize: { readonly bsonType: 'string' };
                     readonly suiteType: { readonly bsonType: 'string' };
                     readonly updatedAt: { readonly bsonType: 'date' };
+                    readonly utmCampaign: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly utmContent: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly utmMedium: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly utmSource: { readonly bsonType: readonly ['null', 'string'] };
                   };
                   readonly required: readonly [
                     '_id',
@@ -680,6 +743,110 @@ type ContractBase = Omit<
                 readonly validationLevel: 'strict';
               };
             };
+            readonly qr_links: {
+              readonly indexes: readonly [
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'slug' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'slug_1';
+                  readonly unique: true;
+                },
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'createdAt' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'createdAt_1';
+                },
+              ];
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'objectId' };
+                    readonly active: { readonly bsonType: 'bool' };
+                    readonly createdAt: { readonly bsonType: 'date' };
+                    readonly destination: { readonly bsonType: 'string' };
+                    readonly lastScannedAt: { readonly bsonType: readonly ['null', 'date'] };
+                    readonly name: { readonly bsonType: 'string' };
+                    readonly scanCount: { readonly bsonType: 'int' };
+                    readonly slug: { readonly bsonType: 'string' };
+                    readonly updatedAt: { readonly bsonType: 'date' };
+                    readonly utmCampaign: { readonly bsonType: 'string' };
+                    readonly utmContent: { readonly bsonType: 'string' };
+                    readonly utmMedium: { readonly bsonType: 'string' };
+                    readonly utmSource: { readonly bsonType: 'string' };
+                  };
+                  readonly required: readonly [
+                    '_id',
+                    'active',
+                    'createdAt',
+                    'destination',
+                    'name',
+                    'scanCount',
+                    'slug',
+                    'updatedAt',
+                    'utmCampaign',
+                    'utmContent',
+                    'utmMedium',
+                    'utmSource',
+                  ];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
+            readonly qr_scans: {
+              readonly indexes: readonly [
+                {
+                  readonly keys: readonly [
+                    { readonly direction: 1; readonly field: 'qrLinkId' },
+                    { readonly direction: 1; readonly field: 'createdAt' },
+                  ];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'qrLinkId_1_createdAt_1';
+                },
+                {
+                  readonly keys: readonly [
+                    { readonly direction: 1; readonly field: 'slug' },
+                    { readonly direction: 1; readonly field: 'createdAt' },
+                  ];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'slug_1_createdAt_1';
+                },
+              ];
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'objectId' };
+                    readonly createdAt: { readonly bsonType: 'date' };
+                    readonly destination: { readonly bsonType: 'string' };
+                    readonly qrLinkId: { readonly bsonType: 'string' };
+                    readonly referer: { readonly bsonType: 'string' };
+                    readonly slug: { readonly bsonType: 'string' };
+                    readonly userAgent: { readonly bsonType: 'string' };
+                    readonly visitorHash: { readonly bsonType: 'string' };
+                  };
+                  readonly required: readonly [
+                    '_id',
+                    'createdAt',
+                    'destination',
+                    'qrLinkId',
+                    'referer',
+                    'slug',
+                    'userAgent',
+                    'visitorHash',
+                  ];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
             readonly settings: {
               readonly indexes: readonly [
                 {
@@ -845,6 +1012,14 @@ type ContractBase = Omit<
       readonly model: 'Milestone';
     };
     readonly pages: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Page' };
+    readonly qr_links: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'QrLink';
+    };
+    readonly qr_scans: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'QrScan';
+    };
     readonly settings: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'Setting';
@@ -938,6 +1113,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
               };
+              readonly landingPath: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
@@ -948,6 +1127,10 @@ type ContractBase = Omit<
               };
               readonly phone: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly qrSlug: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
               readonly specialty: {
@@ -966,6 +1149,22 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
               };
+              readonly utmCampaign: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly utmContent: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly utmMedium: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly utmSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
             };
             readonly relations: Record<string, never>;
             readonly storage: {
@@ -976,13 +1175,19 @@ type ContractBase = Omit<
                 readonly email: { readonly field: 'email' };
                 readonly emailStatus: { readonly field: 'emailStatus' };
                 readonly id: { readonly field: '_id' };
+                readonly landingPath: { readonly field: 'landingPath' };
                 readonly name: { readonly field: 'name' };
                 readonly notes: { readonly field: 'notes' };
                 readonly phone: { readonly field: 'phone' };
+                readonly qrSlug: { readonly field: 'qrSlug' };
                 readonly specialty: { readonly field: 'specialty' };
                 readonly status: { readonly field: 'status' };
                 readonly time: { readonly field: 'time' };
                 readonly updatedAt: { readonly field: 'updatedAt' };
+                readonly utmCampaign: { readonly field: 'utmCampaign' };
+                readonly utmContent: { readonly field: 'utmContent' };
+                readonly utmMedium: { readonly field: 'utmMedium' };
+                readonly utmSource: { readonly field: 'utmSource' };
               };
             };
           };
@@ -1004,6 +1209,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
               };
+              readonly landingPath: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
               readonly message: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
@@ -1022,6 +1231,10 @@ type ContractBase = Omit<
               };
               readonly phone: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly qrSlug: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
               readonly specialty: {
@@ -1044,6 +1257,22 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
               };
+              readonly utmCampaign: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly utmContent: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly utmMedium: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly utmSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
             };
             readonly relations: Record<string, never>;
             readonly storage: {
@@ -1053,16 +1282,22 @@ type ContractBase = Omit<
                 readonly email: { readonly field: 'email' };
                 readonly emailStatus: { readonly field: 'emailStatus' };
                 readonly id: { readonly field: '_id' };
+                readonly landingPath: { readonly field: 'landingPath' };
                 readonly message: { readonly field: 'message' };
                 readonly moveIn: { readonly field: 'moveIn' };
                 readonly name: { readonly field: 'name' };
                 readonly notes: { readonly field: 'notes' };
                 readonly phone: { readonly field: 'phone' };
+                readonly qrSlug: { readonly field: 'qrSlug' };
                 readonly specialty: { readonly field: 'specialty' };
                 readonly status: { readonly field: 'status' };
                 readonly suiteSize: { readonly field: 'suiteSize' };
                 readonly suiteType: { readonly field: 'suiteType' };
                 readonly updatedAt: { readonly field: 'updatedAt' };
+                readonly utmCampaign: { readonly field: 'utmCampaign' };
+                readonly utmContent: { readonly field: 'utmContent' };
+                readonly utmMedium: { readonly field: 'utmMedium' };
+                readonly utmSource: { readonly field: 'utmSource' };
               };
             };
           };
@@ -1407,6 +1642,131 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly QrLink: {
+            readonly fields: {
+              readonly active: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/bool@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly destination: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
+              };
+              readonly lastScannedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly scanCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly utmCampaign: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly utmContent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly utmMedium: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly utmSource: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly collection: 'qr_links';
+              readonly fields: {
+                readonly active: { readonly field: 'active' };
+                readonly createdAt: { readonly field: 'createdAt' };
+                readonly destination: { readonly field: 'destination' };
+                readonly id: { readonly field: '_id' };
+                readonly lastScannedAt: { readonly field: 'lastScannedAt' };
+                readonly name: { readonly field: 'name' };
+                readonly scanCount: { readonly field: 'scanCount' };
+                readonly slug: { readonly field: 'slug' };
+                readonly updatedAt: { readonly field: 'updatedAt' };
+                readonly utmCampaign: { readonly field: 'utmCampaign' };
+                readonly utmContent: { readonly field: 'utmContent' };
+                readonly utmMedium: { readonly field: 'utmMedium' };
+                readonly utmSource: { readonly field: 'utmSource' };
+              };
+            };
+          };
+          readonly QrScan: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly destination: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
+              };
+              readonly qrLinkId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly referer: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly userAgent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly visitorHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly collection: 'qr_scans';
+              readonly fields: {
+                readonly createdAt: { readonly field: 'createdAt' };
+                readonly destination: { readonly field: 'destination' };
+                readonly id: { readonly field: '_id' };
+                readonly qrLinkId: { readonly field: 'qrLinkId' };
+                readonly referer: { readonly field: 'referer' };
+                readonly slug: { readonly field: 'slug' };
+                readonly userAgent: { readonly field: 'userAgent' };
+                readonly visitorHash: { readonly field: 'visitorHash' };
+              };
+            };
+          };
           readonly Setting: {
             readonly fields: {
               readonly data: {
@@ -1672,6 +2032,31 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'pages';
             readonly field: 'updatedAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'qr_links';
+            readonly field: 'createdAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'qr_links';
+            readonly field: 'updatedAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'qr_scans';
+            readonly field: 'createdAt';
             readonly namespace: '__unbound__';
           };
         },

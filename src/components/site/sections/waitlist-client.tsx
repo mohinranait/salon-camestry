@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowUpRight, Check, Loader2 } from 'lucide-react';
+import { readClientUtm } from '@/components/site/utm-tracker';
 import { ChoiceField, SelectField, TextAreaField, TextField } from '../form-fields';
 
 type Options = { specialties: string[]; suiteSizes: string[]; suiteTypes: string[]; moveInOptions: string[] };
@@ -16,7 +17,7 @@ export function WaitlistForm({ options, submitLabel, successTitle, successMessag
     e.preventDefault();
     setError('');
     const form = new FormData(e.currentTarget);
-    const payload = Object.fromEntries(form.entries());
+    const payload = { ...Object.fromEntries(form.entries()), attribution: readClientUtm() };
     setState('sending');
     try {
       const res = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });

@@ -485,6 +485,21 @@ async function main() {
   if (seedBookings) await db.orm.bookings.create({ name: 'Tiana Morris', email: 'tiana.morris@example.com', phone: '404-555-0181', specialty: 'Hair Stylist', date: inDays(5), time: '11:00', notes: 'Interested in a wet suite.', status: 'confirmed', emailStatus: 'sent' });
   if (seedBookings) await db.orm.bookings.create({ name: 'Priya Desai', email: 'priya.desai@example.com', phone: '770-555-0147', specialty: 'Esthetician', date: inDays(8), time: '14:00', notes: '', status: 'pending', emailStatus: 'sent' });
 
+  const seedQr = !(await db.orm.qr_links.where({ slug: 'window' }).first());
+  if (seedQr) {
+    await db.orm.qr_links.create({
+      slug: 'window',
+      name: 'Window Signage (Pre-Leasing)',
+      destination: '/',
+      utmSource: 'window_signage',
+      utmMedium: 'qr_code',
+      utmCampaign: 'pre_leasing',
+      utmContent: 'coming_soon_window',
+      active: true,
+      scanCount: 0,
+    });
+  }
+
   console.log(`Seeded ${pages.length} pages, ${milestones.length} milestones, ${suites.length} suite types, ${members.length} pros, ${seedLeads ? leads.length : 0} sample leads and ${seedBookings ? 2 : 0} sample bookings.`);
 }
 

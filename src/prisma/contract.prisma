@@ -146,11 +146,18 @@ model Lead {
   status      String
   notes       String
   emailStatus String
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmContent  String?
+  qrSlug      String?
+  landingPath String?
   createdAt   DateTime @onCreate(now())
   updatedAt   DateTime @onCreate(now()) @onUpdate(now())
   // Inbox newest first, and the "new leads" badge count.
   @@index([createdAt])
   @@index([status])
+  @@index([utmSource])
   @@map("leads")
 }
 
@@ -165,6 +172,12 @@ model Booking {
   notes       String
   status      String
   emailStatus String
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmContent  String?
+  qrSlug      String?
+  landingPath String?
   createdAt   DateTime @onCreate(now())
   updatedAt   DateTime @onCreate(now()) @onUpdate(now())
   // Slot availability looks up a day; the badge counts pending requests.
@@ -172,6 +185,39 @@ model Booking {
   // One active tour per slot, even when two guests submit at once. Cancelled tours free the slot.
   @@unique([date, time], map: "active_slot_unique", filter: "{\"status\":{\"$in\":[\"pending\",\"confirmed\",\"completed\"]}}")
   @@index([status])
+  @@index([utmSource])
   @@map("bookings")
+}
+
+model QrLink {
+  id            ObjectId  @id @map("_id")
+  slug          String    @unique
+  name          String
+  destination   String
+  utmSource     String
+  utmMedium     String
+  utmCampaign   String
+  utmContent    String
+  active        Boolean
+  scanCount     Int
+  lastScannedAt DateTime?
+  createdAt     DateTime  @onCreate(now())
+  updatedAt     DateTime  @onCreate(now()) @onUpdate(now())
+  @@index([createdAt])
+  @@map("qr_links")
+}
+
+model QrScan {
+  id          ObjectId @id @map("_id")
+  qrLinkId    String
+  slug        String
+  destination String
+  userAgent   String
+  referer     String
+  visitorHash String
+  createdAt   DateTime @onCreate(now())
+  @@index([qrLinkId, createdAt])
+  @@index([slug, createdAt])
+  @@map("qr_scans")
 }
 

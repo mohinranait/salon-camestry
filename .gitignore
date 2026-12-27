@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+tutorial-video/*
 
 # next.js
 /.next/

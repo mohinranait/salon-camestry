@@ -17,6 +17,7 @@ import { clientKey, rateLimit } from '@/lib/server/rate-limit';
 import { getInstagramStatus, refreshInstagramToken, type InstagramStatus } from '@/lib/server/instagram';
 import { DEFAULT_SETTINGS, mergeSettings, type SiteSettings } from '@/lib/settings';
 import { SECTION_MAP } from '@/lib/sections/registry';
+import { isValidDestination, normalizeQrSlug } from '@/lib/utm';
 
 export type ActionResult = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -465,5 +466,57 @@ export async function deleteAdminUser(id: string): Promise<ActionResult> {
   if (id === session.sub) return { ok: false, error: 'You cannot remove your own account' };
   await db.orm.admin_users.where({ id }).delete();
   revalidatePath('/admin/users');
+  return { ok: true };
+}
+
+/* ----------------------------- Dynamic QR links ---------------------------- */
+
+const qrLinkSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(100),
+  slug: z
+    .string()
+    .trim()
+    .min(1, 'Short link slug is required')
+    .transform(normalizeQrSlug)
+    .refine((v) => v.length >= 2, 'Slug must have at least 2 letters or numbers'),
+  destination: z
+    .string()
+    .trim()
+    .min(1, 'Destination URL is required')
+    .max(500)
+    .refine(isValidDestination, 'Use a path starting with / (e.g. /founding-members) or a full https:// URL'),
+  utmSource: z.string().trim().min(1, 'UTM Source is required').max(80),
+  utmMedium: z.string().trim().min(1, 'UTM Medium is required').max(80),
+  utmCampaign: z.string().trim().max(100).optional().default(''),
+  utmContent: z.string().trim().max(100).optional().default(''),
+  active: z.boolean().default(true),
+});
+
+export async function saveQrLink(id: string | null, input: unknown): Promise<ActionResult> {
+  await requireAdmin();
+  try {
+    const data = qrLinkSchema.parse(input);
+    const existing = await db.orm.qr_links.where({ slug: data.slug }).first();
+    if (existing && existing.id !== id) {
+      return { ok: false, error: `Another QR link already uses /go/${data.slug}` };
+    }
+    let savedId = id;
+    if (id) {
+      await db.orm.qr_links.where({ id }).update(data);
+    } else {
+      savedId = (await db.orm.qr_links.create({ ...data, scanCount: 0 })).id;
+    }
+    revalidatePath('/admin/qr');
+    return { ok: true, id: savedId ?? undefined };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function deleteQrLink(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  await db.orm.qr_scans.where({ qrLinkId: id }).delete();
+  await db.orm.qr_links.where({ id }).delete();
+  revalidatePath('/admin/qr');
   return { ok: true };
 }
