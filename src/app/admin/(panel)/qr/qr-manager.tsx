@@ -210,7 +210,7 @@ export function QrManager({
             id="qr-base-domain"
             value={qrOrigin}
             onChange={(e) => setQrOrigin(e.target.value)}
-            placeholder="https://www.shearchemistry.com"
+            placeholder="https://shearchemistry.com"
             className="max-w-md font-mono text-sm"
           />
           <p className="text-xs text-muted-foreground">

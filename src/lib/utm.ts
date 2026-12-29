@@ -1,5 +1,5 @@
 export const UTM_COOKIE_NAME = 'sc_utm';
-export const DEFAULT_PRODUCTION_ORIGIN = 'https://salon-mu-smoky.vercel.app';
+export const DEFAULT_PRODUCTION_ORIGIN = 'https://shearchemistry.com';
 
 export type UtmAttribution = {
   utmSource: string;
