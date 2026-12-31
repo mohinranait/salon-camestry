@@ -4,6 +4,9 @@ ignoredBuiltDependencies:
 
 # Security patches for transitive (build-time) packages
 overrides:
+  '@isaacs/nonrecursive-glob-match': ^1.1.11
   cross-spawn: ^7.1.1
-  tar: ^8.0.2
+  glob: ^15.0.20
+  minimatch@11: ^11.0.25
+  tar: ^8.2.2
   ws: ^8.23.4
