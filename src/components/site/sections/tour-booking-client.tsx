@@ -1,13 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Loader2 } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Clock, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { addDays, formatDate, formatTime, weekday } from '@/lib/booking';
 import { cn } from '@/lib/utils';
 import { readClientUtm } from '@/components/site/utm-tracker';
-import { SelectField, TextAreaField, TextField } from '../form-fields';
+import { focusInvalidField, SelectField, SubmissionSuccessCard, TextAreaField, TextField } from '../form-fields';
 
 type Window = { min: string; max: string };
+type TourFieldKey = 'date' | 'time' | 'name' | 'email' | 'phone';
+const TOUR_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function TourBookingClient({
   specialties,
@@ -20,6 +23,7 @@ export function TourBookingClient({
   successTitle: string;
   successMessage: string;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [window, setWindow] = useState<Window | null>(null);
   const [closed, setClosed] = useState<number[]>([]);
   const [blackout, setBlackout] = useState<string[]>([]);
@@ -27,14 +31,27 @@ export function TourBookingClient({
   const [slots, setSlots] = useState<string[] | null>(null);
   const [time, setTime] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [submittedEmail, setSubmittedEmail] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<TourFieldKey, string>>>({});
   const daysScroller = useRef<HTMLDivElement>(null);
+
+  function clearFieldError(key: TourFieldKey) {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    if (error) setError('');
+  }
 
   const chooseDate = useCallback((d: string) => {
     setDate(d);
     setSlots(null);
     setTime('');
     setError('');
+    setFieldErrors((prev) => (prev.date ? { ...prev, date: undefined } : prev));
     fetch(`/api/bookings/availability?date=${d}`)
       .then((r) => r.json())
       .then((res) => setSlots(res.slots ?? []))
@@ -82,22 +99,33 @@ export function TourBookingClient({
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!date) {
-      setError('Please choose a tour day in Step 1.');
-      return;
-    }
-    if (!time) {
-      setError('Please choose an available time slot in Step 2.');
-      return;
-    }
     setError('');
+    const entries = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const errors: Partial<Record<TourFieldKey, string>> = {};
+    if (!date) errors.date = 'Please choose a tour day in Step 1.';
+    if (!time) errors.time = 'Please choose an available time slot in Step 2.';
+    if (String(entries.name ?? '').trim().length < 2) errors.name = 'Please enter your full name.';
+    if (!TOUR_EMAIL_RE.test(String(entries.email ?? '').trim())) errors.email = 'Please enter a valid email address.';
+    if (String(entries.phone ?? '').trim().length < 7) errors.phone = 'Please enter a valid phone number.';
+
+    const firstInvalid = (['date', 'time', 'name', 'email', 'phone'] as TourFieldKey[]).find((k) => errors[k]);
+    if (firstInvalid) {
+      setFieldErrors(errors);
+      setError(errors[firstInvalid] ?? 'Please complete the highlighted fields above.');
+      requestAnimationFrame(() => focusInvalidField(formRef.current, firstInvalid));
+      return;
+    }
+
+    setFieldErrors({});
     setState('sending');
-    const payload = { ...Object.fromEntries(new FormData(e.currentTarget).entries()), date, time, attribution: readClientUtm() };
+    const payload = { ...entries, date, time, attribution: readClientUtm() };
     try {
       const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong.');
+      setSubmittedEmail(String(entries.email ?? '').trim());
       setState('done');
+      toast.success('Tour request received! Check your email for confirmation.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
       setState('idle');
@@ -111,19 +139,24 @@ export function TourBookingClient({
 
   if (state === 'done') {
     return (
-      <div className="flex min-h-80 flex-col items-start justify-center gap-5" role="status">
-        <span className="flex size-14 items-center justify-center rounded-full bg-sc-gold text-sc-black"><Check className="size-6" /></span>
-        <h3 className="font-display text-4xl">{successTitle || 'Your tour is requested.'}</h3>
-        <p className="opacity-75">{formatDate(date)} at {formatTime(time)}</p>
-        <p className="max-w-md leading-relaxed opacity-75">{successMessage}</p>
-      </div>
+      <SubmissionSuccessCard
+        title={successTitle || 'Your tour is requested.'}
+        message={successMessage}
+        email={submittedEmail}
+        emailHint="Please check your inbox (and spam folder) for your tour request details."
+        details={[
+          { label: 'Tour date', value: formatDate(date) },
+          { label: 'Time slot', value: formatTime(time) },
+        ]}
+        action={{ label: 'Explore the suites', href: '/suites' }}
+      />
     );
   }
 
   const shortDay = date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
 
   return (
-    <form onSubmit={submit} className="space-y-8">
+    <form ref={formRef} onSubmit={submit} className="space-y-8" noValidate>
       {/* Live step overview bar so visitors always see the full booking flow */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-current/10 pb-4 text-xs">
         <div className="flex flex-wrap items-center gap-4">
@@ -143,7 +176,7 @@ export function TourBookingClient({
       </div>
 
       {/* Step 1: Day picker */}
-      <div>
+      <div data-field="date" className="scroll-mt-28">
         <div className="mb-3 flex items-center justify-between gap-2">
           <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-sc-gold">1 · Choose a day</p>
           {days.length > 4 && (
@@ -187,7 +220,11 @@ export function TourBookingClient({
                   aria-pressed={date === d}
                   className={cn(
                     'flex w-16 shrink-0 flex-col items-center rounded-2xl border py-3 transition-colors',
-                    date === d ? 'border-sc-gold bg-sc-gold text-sc-black' : 'border-current/20 hover:border-sc-gold',
+                    date === d
+                      ? 'border-sc-gold bg-sc-gold text-sc-black'
+                      : fieldErrors.date
+                        ? 'border-red-500/70 hover:border-sc-gold'
+                        : 'border-current/20 hover:border-sc-gold',
                   )}
                 >
                   <span className="text-[10px] font-semibold tracking-[0.2em] uppercase opacity-75">{dt.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })}</span>
@@ -198,10 +235,15 @@ export function TourBookingClient({
             })}
           </div>
         )}
+        {fieldErrors.date && (
+          <p className="mt-2 text-xs font-medium text-red-500" role="alert">
+            {fieldErrors.date}
+          </p>
+        )}
       </div>
 
       {/* Step 2: Time picker (always visible) */}
-      <div>
+      <div data-field="time" className="scroll-mt-28">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-sc-gold">
             2 · Choose a time {shortDay && <span className="text-current/60">· {shortDay}</span>}
@@ -232,12 +274,16 @@ export function TourBookingClient({
                 type="button"
                 onClick={() => {
                   setTime(t);
-                  setError('');
+                  clearFieldError('time');
                 }}
                 aria-pressed={time === t}
                 className={cn(
                   'rounded-full border py-2.5 text-sm font-medium transition-colors',
-                  time === t ? 'border-sc-gold bg-sc-gold text-sc-black' : 'border-current/20 hover:border-sc-gold',
+                  time === t
+                    ? 'border-sc-gold bg-sc-gold text-sc-black'
+                    : fieldErrors.time
+                      ? 'border-red-500/70 hover:border-sc-gold'
+                      : 'border-current/20 hover:border-sc-gold',
                 )}
               >
                 {formatTime(t)}
@@ -245,22 +291,51 @@ export function TourBookingClient({
             ))}
           </div>
         )}
+        {fieldErrors.time && (
+          <p className="mt-2 text-xs font-medium text-red-500" role="alert">
+            {fieldErrors.time}
+          </p>
+        )}
       </div>
 
       {/* Step 3: Contact details (always visible so the form feels complete on first load) */}
       <div className="space-y-7 border-t border-current/10 pt-7">
         <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-sc-gold">3 · Your details</p>
         <div className="grid gap-7 sm:grid-cols-2">
-          <TextField label="Full name" name="name" autoComplete="name" required className="sm:col-span-2" />
-          <TextField label="Email" name="email" type="email" autoComplete="email" required />
-          <TextField label="Phone" name="phone" type="tel" autoComplete="tel" required />
+          <TextField
+            label="Full name"
+            name="name"
+            autoComplete="name"
+            required
+            className="sm:col-span-2"
+            error={fieldErrors.name}
+            onChange={() => clearFieldError('name')}
+          />
+          <TextField
+            label="Email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            error={fieldErrors.email}
+            onChange={() => clearFieldError('email')}
+          />
+          <TextField
+            label="Phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            required
+            error={fieldErrors.phone}
+            onChange={() => clearFieldError('phone')}
+          />
         </div>
         <SelectField label="Specialty / license type" name="specialty" options={specialties} />
         <TextAreaField label="Anything we should prepare? (optional)" name="notes" rows={3} />
         <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       </div>
 
-      {error && <p className="border-l-2 border-red-400 pl-3 text-sm text-red-400" role="alert">{error}</p>}
+      {error && <p className="border-l-2 border-red-500 pl-3 text-sm text-red-500" role="alert">{error}</p>}
 
       <button
         type="submit"
