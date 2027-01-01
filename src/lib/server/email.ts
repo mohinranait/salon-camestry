@@ -36,7 +36,31 @@ function paragraphsHtml(text: string) {
     .join('');
 }
 
-export function emailHtml(text: string, settings: SiteSettings) {
+/** The "please don't reply" note and social links for guest emails; null when replies are welcome. */
+function noReplyFooter(settings: SiteSettings) {
+  const note = settings.emails.noReplyNote.trim();
+  if (!settings.emails.replyToEmail.trim() || !note) return null;
+  const s = settings.social;
+  const links = [
+    { label: 'Instagram', url: s.instagramUrl },
+    { label: 'Facebook', url: s.facebookUrl },
+    { label: 'TikTok', url: s.tiktokUrl },
+    { label: 'YouTube', url: s.youtubeUrl },
+  ].filter((l) => /^https?:\/\//.test(l.url ?? ''));
+  return { note, links };
+}
+
+function noReplyHtml(footer: NonNullable<ReturnType<typeof noReplyFooter>>) {
+  const link = (href: string, label: string) => `<a href="${escapeHtml(href)}" style="color:#8a6a2f">${escapeHtml(label)}</a>`;
+  const note = escapeHtml(footer.note)
+    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (email) => link(`mailto:${email}`, email))
+    .replace(/\n/g, '<br>');
+  const social = footer.links.map((l) => link(l.url, l.label)).join(' · ');
+  return `<tr><td style="padding:0 32px 28px;font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#666666"><div style="border-top:1px solid #e5e0d6;padding-top:16px">${note}${social ? `<br>${social}` : ''}</div></td></tr>`;
+}
+
+export function emailHtml(text: string, settings: SiteSettings, { guest = false } = {}) {
+  const footer = guest ? noReplyFooter(settings) : null;
   const { gold, black, ivory } = settings.brand;
   const g = settings.general;
   const site = siteUrl();
@@ -49,6 +73,7 @@ export function emailHtml(text: string, settings: SiteSettings) {
 </td></tr>
 <tr><td style="height:3px;background:${gold}"></td></tr>
 <tr><td style="padding:32px;font-size:16px">${paragraphsHtml(text)}</td></tr>
+${footer ? noReplyHtml(footer) : ''}
 <tr><td style="padding:20px 32px;background:${black};color:#bbbbbb;font-size:12px;font-family:Arial,sans-serif;line-height:1.6">
   ${escapeHtml(`${g.street}, ${g.suite}, ${g.city}, ${g.state} ${g.zip}`)}<br>
   ${[g.phone, g.email].filter(Boolean).map(escapeHtml).join(' · ')}
@@ -57,13 +82,16 @@ export function emailHtml(text: string, settings: SiteSettings) {
 </table></td></tr></table></body></html>`;
 }
 
+/** `guest: true` marks mail to a visitor: it gets the no-reply address and note set in Site settings → Emails. */
+type EmailMessage = { to: string; subject: string; text: string; replyTo?: string; guest?: boolean };
+
 /**
  * Sends an email and returns a status to store on the lead or booking.
  * Never throws: a failed email must not fail the form that triggered it.
  */
 export async function sendEmail(
   settings: SiteSettings,
-  message: { to: string; subject: string; text: string; replyTo?: string },
+  message: EmailMessage,
 ): Promise<EmailStatus> {
   try {
     const smtp = await getSmtpConfig();
@@ -83,16 +111,19 @@ export async function sendEmail(
 export async function deliver(
   smtp: SmtpConfig,
   settings: SiteSettings,
-  message: { to: string; subject: string; text: string; replyTo?: string },
+  message: EmailMessage,
 ) {
   const fromName = smtp.fromName || settings.emails.fromName || settings.general.siteName;
   const fromEmail = smtp.fromEmail || settings.emails.fromEmail;
+  const guest = Boolean(message.guest);
+  const footer = guest ? noReplyFooter(settings) : null;
+  const replyTo = guest ? settings.emails.replyToEmail.trim() || settings.emails.notifyEmail : message.replyTo;
   await createSmtpTransport(smtp).sendMail({
     from: { name: fromName, address: fromEmail },
     to: message.to,
-    replyTo: message.replyTo || undefined,
+    replyTo: replyTo || undefined,
     subject: message.subject,
-    text: message.text,
-    html: emailHtml(message.text, settings),
+    text: footer ? [message.text, '---', footer.note, ...footer.links.map((l) => `${l.label}: ${l.url}`)].join('\n') : message.text,
+    html: emailHtml(message.text, settings, { guest }),
   });
 }

@@ -78,7 +78,7 @@ export async function POST(request: Request) {
         to: data.email,
         subject: renderTemplate(welcome.subject, vars),
         text: renderTemplate(welcome.body, vars),
-        replyTo: settings.emails.notifyEmail || undefined,
+        guest: true,
       });
     }
     await db.orm.leads.where({ id: lead.id }).update({ emailStatus });

@@ -79,6 +79,10 @@ export type SiteSettings = {
     fromName: string;
     fromEmail: string;
     notifyEmail: string;
+    /** Reply-To on emails to guests. Empty means replies go to notifyEmail. */
+    replyToEmail: string;
+    /** Shown under guest emails while replyToEmail is set. */
+    noReplyNote: string;
     waitlistWelcome: EmailTemplate;
     leadAlert: { enabled: boolean };
     tourConfirmation: EmailTemplate;
@@ -191,6 +195,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     fromName: 'Shear Chemistry Salon Suites',
     fromEmail: 'hello@shearchemistry.com',
     notifyEmail: 'hello@shearchemistry.com',
+    replyToEmail: 'noreply@shearchemistry.com',
+    noReplyNote:
+      'Please do not reply to this email, as this inbox is not monitored. For questions, contact us at hello@shearchemistry.com or message us on social media.',
     waitlistWelcome: {
       enabled: true,
       subject: "You're on the list! Welcome to Shear Chemistry VIP",
@@ -226,7 +233,7 @@ Your private tour is confirmed for {{date}} at {{time}}. We can't wait to show y
 
 Where: 1341 Moreland Avenue, Suite 201, Atlanta, GA 30316 (next to Halidom Eatery). Free on-site parking is right outside.
 
-Bring your questions and your vision. If your plans change, just reply to this email.
+Bring your questions and your vision. If your plans change, email us at hello@shearchemistry.com.
 
 See you soon,
 The Shear Chemistry Team`,
@@ -238,7 +245,7 @@ The Shear Chemistry Team`,
 
 Your private tour on {{date}} at {{time}} has been cancelled. We're sorry for any inconvenience.
 
-You can choose a new time anytime at {{bookingUrl}}, or reply to this email and we'll find one together.
+You can choose a new time anytime at {{bookingUrl}}, or email us at hello@shearchemistry.com and we'll find one together.
 
 The Shear Chemistry Team`,
     },

@@ -161,6 +161,11 @@ export async function saveSettings(input: SiteSettings): Promise<ActionResult> {
   try {
     const clean = stripResolvedMedia(input);
     const data = mergeSettings(DEFAULT_SETTINGS, clean);
+    data.emails.notifyEmail = data.emails.notifyEmail.trim();
+    data.emails.replyToEmail = data.emails.replyToEmail.trim();
+    if (data.emails.replyToEmail && !z.email().safeParse(data.emails.replyToEmail).success) {
+      return { ok: false, error: 'Enter a valid no-reply email, or leave it empty' };
+    }
     data.booking.weekly = data.booking.weekly.map((w) => ({
       day: w.day,
       times: [...new Set(w.times.filter((t) => /^\d{2}:\d{2}$/.test(t)))].sort(),
@@ -361,7 +366,7 @@ export async function updateBooking(id: string, status: 'pending' | 'confirmed' 
         to: booking.email,
         subject: renderTemplate(template.subject, vars),
         text: renderTemplate(template.body, vars),
-        replyTo: settings.emails.notifyEmail || undefined,
+        guest: true,
       });
       await db.orm.bookings.where({ id }).update({ emailStatus });
       notified = emailStatus === 'sent';

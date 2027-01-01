@@ -160,7 +160,9 @@ export const SETTINGS_TABS: SettingsTab[] = [
         description: 'The email server and sender address are set in Admin → Email. Here you choose who receives alerts and what each automatic email says.',
         path: ['emails'],
         fields: [
-          { type: 'text', name: 'notifyEmail', label: 'Owner notification email', help: 'New leads and tour requests are sent here, and guests’ replies go to it' },
+          { type: 'text', name: 'notifyEmail', label: 'Lead notification email', placeholder: 'hello@yourdomain.com', help: 'New leads and tour requests are sent to this address' },
+          { type: 'text', name: 'replyToEmail', label: 'No-reply email', placeholder: 'noreply@yourdomain.com', help: 'If a guest presses Reply, the message goes here instead of to you. Leave empty to receive replies at the lead notification email.' },
+          { type: 'textarea', name: 'noReplyNote', label: 'No-reply note', rows: 3, help: 'Shown at the bottom of every guest email, with your social links, while a no-reply email is set' },
         ],
       },
       {

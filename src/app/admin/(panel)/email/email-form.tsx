@@ -207,7 +207,7 @@ export function EmailForm({
             <li>New lead and new tour alerts to you</li>
           </ul>
           <p className="text-xs text-muted-foreground">
-            Edit the wording and who gets alerts in <Link className="underline" href="/admin/settings">Site settings → Emails</Link>.
+            Edit the wording, who gets alerts and the no-reply address in <Link className="underline" href="/admin/settings">Site settings → Emails</Link>.
           </p>
         </div>
       </aside>

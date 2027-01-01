@@ -83,6 +83,8 @@ export async function sendTestEmail(input: EmailConfigInput, to: string): Promis
       to: recipient.data,
       subject: `Test email from ${settings.general.siteName}`,
       text: `This is a test email from your website's admin panel.\n\nIf you can read this, outgoing email is working: Founding Member welcome emails, tour confirmations and owner alerts will be delivered.\n\nSent through ${r.smtp.host}:${r.smtp.port} as ${r.smtp.fromEmail}.`,
+      // Sent like a guest email, so the no-reply address and note can be checked too.
+      guest: true,
     });
     return { ok: true };
   } catch (err) {

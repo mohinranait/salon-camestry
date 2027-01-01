@@ -84,7 +84,7 @@ export async function POST(request: Request) {
         to: data.email,
         subject: renderTemplate(tpl.subject, vars),
         text: renderTemplate(tpl.body, vars),
-        replyTo: settings.emails.notifyEmail || undefined,
+        guest: true,
       });
     }
     await db.orm.bookings.where({ id: booking.id }).update({ emailStatus });
